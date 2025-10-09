@@ -1,5 +1,11 @@
 #!/bin/bash
 
+echo "Cleaning up previous containers and images..."
+docker-compose down
+
+echo "Removing old images..."
+docker rmi fitness-tracker-api-api 2>/dev/null || true
+
 echo "Setting up FitnessTracker API..."
 
 mkdir -p https database/init logs

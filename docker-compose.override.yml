@@ -8,18 +8,18 @@ services:
       ASPNETCORE_Kestrel__Certificates__Default__Password: "PavelIsCoolProgrammer2025"
       ASPNETCORE_Kestrel__Certificates__Default__Path: /https/aspnetapp.pfx
     volumes:
+      - ./src:/src:ro
       - ./https:/https:ro
-      - ./:/app
       - storage_data:/app/storage
       - ./logs:/app/logs
     ports:
       - "5000:8080"
       - "5001:8081"
-    develop:
-      watch:
-        - action: rebuild
-          path: .
-          target: /app
+    # develop:
+    #   watch:
+    #     - action: rebuild
+    #       path: .
+    #       target: /app
 
   postgres:
     environment:
