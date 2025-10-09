@@ -1,0 +1,38 @@
+#!/bin/bash
+
+echo "Setting up FitnessTracker API..."
+
+mkdir -p https database/init logs
+
+echo "Checking project structure..."
+if [ ! -f "src/FitnessTracker.API/FitnessTracker.API.csproj" ]; then
+    echo "ERROR: FitnessTracker.API.csproj not found!"
+    echo "Current directory structure:"
+    find . -name "*.csproj" | head -20
+    exit 1
+fi
+
+echo "Generating HTTPS certificate..."
+dotnet dev-certs https --export-path ./https/aspnetapp.pfx --password "PavelIsCoolProgrammer2025" --trust
+
+if [ $? -eq 0 ]; then
+    echo "HTTPS certificate created"
+else
+    echo "Failed to create certificate"
+    exit 1
+fi
+
+cat > database/init/01-init.sql << EOF
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+EOF
+
+echo "Building and starting containers..."
+docker-compose up --build
+
+echo "Setup complete! API available at:"
+echo "   HTTP:  http://localhost:5000"
+echo "   HTTPS: https://localhost:5001"
+echo "   PGAdmin: http://localhost:8080"
+
+echo "Press any key to continue..."
+read -n 1 -s

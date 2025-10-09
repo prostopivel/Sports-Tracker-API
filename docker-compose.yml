@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: fitness-tracker-db
+    environment:
+      POSTGRES_DB: fitnesstracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - fitness-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # PGAdmin
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: fitness-tracker-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@fitnesstracker.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8080:80"
+    networks:
+      - fitness-network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  # FitnessTracker API Application
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fitness-tracker-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Database=fitnesstracker;Username=postgres;Password=postgres;Port=5432"
+      JWT__Secret: "PavelIsCoolProgrammer2025"
+      JWT__Issuer: "FitnessTrackerAPI"
+      JWT__Audience: "FitnessTrackerUsers"
+      ASPNETCORE_URLS: "http://+:8080"
+      FileStorage__Path: "/app/storage"
+    ports:
+      - "5000:8080"
+      - "5001:8081"
+    volumes:
+      - storage_data:/app/storage
+      - ./logs:/app/logs
+    networks:
+      - fitness-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: fitness-tracker-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - fitness-network
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  storage_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  fitness-network:
+    driver: bridge
