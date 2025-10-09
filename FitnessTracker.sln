@@ -1,0 +1,89 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36408.4
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.API", "src\FitnessTracker.API\FitnessTracker.API.csproj", "{014729E4-AE5F-4310-8F76-B5264FACE5A8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.Core", "src\FitnessTracker.Core\FitnessTracker.Core.csproj", "{AAAD15A2-A045-4D14-B60A-81E46FEEA6F7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.Infrastructure", "src\FitnessTracker.Infrastructure\FitnessTracker.Infrastructure.csproj", "{DA9DD7D5-1004-41E2-A3A5-206D6B4DE71F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.UnitTests", "tests\FitnessTracker.UnitTests\FitnessTracker.UnitTests.csproj", "{713EC89E-489F-4EFC-8B3C-41D628C2F052}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8C0D4738-3025-420F-9E84-C1464EB4827B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решения", "Элементы решения", "{754FC069-D67B-A9D7-50A1-8D1CA196D8F1}"
+	ProjectSection(SolutionItems) = preProject
+		.dockerignore = .dockerignore
+		.env.example = .env.example
+		.gitignore = .gitignore
+		check-structure.sh = check-structure.sh
+		docker-compose.override.yml = docker-compose.override.yml
+		docker-compose.yml = docker-compose.yml
+		Dockerfile = Dockerfile
+		README.md = README.md
+		setup-and-run.sh = setup-and-run.sh
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.Shared", "src\FitnessTracker.Shared\FitnessTracker.Shared.csproj", "{EE3E2CC5-FAFC-41D0-ABD9-82BA72366CCB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "database", "database", "{447B2569-657D-4B50-BB80-6283A3E7F058}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "init", "init", "{3C7A0892-E096-40EC-B93A-4CDC78C62807}"
+	ProjectSection(SolutionItems) = preProject
+		database\init\01-init.sql = database\init\01-init.sql
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.IntegrationTests", "tests\FitnessTracker.IntegrationTests\FitnessTracker.IntegrationTests.csproj", "{17CAE1CC-6D03-F302-808D-3E5F6826750A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{014729E4-AE5F-4310-8F76-B5264FACE5A8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{014729E4-AE5F-4310-8F76-B5264FACE5A8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{014729E4-AE5F-4310-8F76-B5264FACE5A8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{014729E4-AE5F-4310-8F76-B5264FACE5A8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AAAD15A2-A045-4D14-B60A-81E46FEEA6F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAAD15A2-A045-4D14-B60A-81E46FEEA6F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAAD15A2-A045-4D14-B60A-81E46FEEA6F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAAD15A2-A045-4D14-B60A-81E46FEEA6F7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA9DD7D5-1004-41E2-A3A5-206D6B4DE71F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA9DD7D5-1004-41E2-A3A5-206D6B4DE71F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA9DD7D5-1004-41E2-A3A5-206D6B4DE71F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA9DD7D5-1004-41E2-A3A5-206D6B4DE71F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{713EC89E-489F-4EFC-8B3C-41D628C2F052}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{713EC89E-489F-4EFC-8B3C-41D628C2F052}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{713EC89E-489F-4EFC-8B3C-41D628C2F052}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{713EC89E-489F-4EFC-8B3C-41D628C2F052}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EE3E2CC5-FAFC-41D0-ABD9-82BA72366CCB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE3E2CC5-FAFC-41D0-ABD9-82BA72366CCB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE3E2CC5-FAFC-41D0-ABD9-82BA72366CCB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE3E2CC5-FAFC-41D0-ABD9-82BA72366CCB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{17CAE1CC-6D03-F302-808D-3E5F6826750A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{17CAE1CC-6D03-F302-808D-3E5F6826750A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{17CAE1CC-6D03-F302-808D-3E5F6826750A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{17CAE1CC-6D03-F302-808D-3E5F6826750A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{014729E4-AE5F-4310-8F76-B5264FACE5A8} = {8C0D4738-3025-420F-9E84-C1464EB4827B}
+		{AAAD15A2-A045-4D14-B60A-81E46FEEA6F7} = {8C0D4738-3025-420F-9E84-C1464EB4827B}
+		{DA9DD7D5-1004-41E2-A3A5-206D6B4DE71F} = {8C0D4738-3025-420F-9E84-C1464EB4827B}
+		{713EC89E-489F-4EFC-8B3C-41D628C2F052} = {36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}
+		{EE3E2CC5-FAFC-41D0-ABD9-82BA72366CCB} = {8C0D4738-3025-420F-9E84-C1464EB4827B}
+		{447B2569-657D-4B50-BB80-6283A3E7F058} = {754FC069-D67B-A9D7-50A1-8D1CA196D8F1}
+		{3C7A0892-E096-40EC-B93A-4CDC78C62807} = {447B2569-657D-4B50-BB80-6283A3E7F058}
+		{17CAE1CC-6D03-F302-808D-3E5F6826750A} = {36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {14FC107F-19F8-4847-97BE-FE241BE182CB}
+	EndGlobalSection
+EndGlobal

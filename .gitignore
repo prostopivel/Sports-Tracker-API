@@ -24,6 +24,7 @@ bld/
 [Ll]ogs/
 
 # .NET Core
+*appsettings.Development.json
 project.lock.json
 project.fragment.lock.json
 artifacts/
@@ -40,6 +41,9 @@ ScaffoldingReadMe.txt
 ~$*
 *~
 CodeCoverage/
+https/*.pfx
+publish/
+test-publish/
 
 # MSBuild Binary and Structured Log
 *.binlog
@@ -55,3 +59,4 @@ nunit-*.xml
 
 # Visual Studio
 .vs
+*.user
