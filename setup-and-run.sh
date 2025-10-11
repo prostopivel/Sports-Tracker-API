@@ -28,7 +28,16 @@ else
     exit 1
 fi
 
-cat > database/init/01-init.sql << EOF
+echo "Creating database initialization script..."
+cat > database/init/01-init.sql << 'EOF'
+-- Create the database if it doesn't exist
+SELECT 'CREATE DATABASE fitnesstracker'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'fitnesstracker')\gexec
+
+-- Connect to the fitness tracker database
+\c fitnesstracker;
+
+-- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 EOF
 
