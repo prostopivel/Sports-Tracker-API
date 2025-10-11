@@ -1,4 +1,6 @@
-﻿using FitnessTracker.Infrastructure.Data;
+﻿using FitnessTracker.Core.Interfaces.Repositories;
+using FitnessTracker.Infrastructure.Data;
+using FitnessTracker.Infrastructure.Repositories;
 using FitnessTracker.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -31,7 +33,8 @@ namespace FitnessTracker.Infrastructure.Extensions
             });
 
             //services.AddScoped<IUnitOfWork, UnitOfWork>();
-            //services.AddScoped<IWorkoutRepository, WorkoutRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IWorkoutRepository, WorkoutRepository>();
 
             return services;
         }

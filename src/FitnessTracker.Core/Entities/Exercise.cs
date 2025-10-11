@@ -1,5 +1,8 @@
-﻿namespace FitnessTracker.Core.Entities
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace FitnessTracker.Core.Entities
 {
+    [Owned]
     public class Exercise
     {
         public string Name { get; set; }
