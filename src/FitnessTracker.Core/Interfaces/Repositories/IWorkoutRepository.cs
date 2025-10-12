@@ -4,13 +4,10 @@ namespace FitnessTracker.Core.Interfaces.Repositories
 {
     public interface IWorkoutRepository
     {
-        public Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId);
-        public Task<Workout?> GetAsync(string id);
-        Task<Workout?> GetWithExercisesAsync(string id);
-        public Task AddAsync(Workout workout);
-        public Task<bool> UpdateAsync(Workout workout);
-        public Task<bool> DeleteAsync(string id);
-        Task<bool> ExistsAsync(string id);
-
+        Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId);
+        Task<Workout?> GetAsync(string id);
+        Task<bool> AddAsync(Workout workout);
+        Task<bool> UpdateAsync(Workout workout);
+        Task<bool> DeleteAsync(string id);
     }
 }

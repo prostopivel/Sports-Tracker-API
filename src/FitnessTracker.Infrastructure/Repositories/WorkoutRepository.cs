@@ -30,17 +30,16 @@ namespace FitnessTracker.Infrastructure.Repositories
                 .FirstOrDefaultAsync(w => w.Id == id);
         }
 
-        public async Task<Workout?> GetWithExercisesAsync(string id)
+        public async Task<bool> AddAsync(Workout workout)
         {
-            return await _context.Workouts
-                .AsNoTracking()
-                .FirstOrDefaultAsync(w => w.Id == id);
-        }
+            if (await ExistsAsync(workout.Id))
+            {
+                return false;
+            }
 
-        public async Task AddAsync(Workout workout)
-        {
             await _context.Workouts.AddAsync(workout);
             await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<bool> UpdateAsync(Workout workout)
@@ -69,7 +68,7 @@ namespace FitnessTracker.Infrastructure.Repositories
             return true;
         }
 
-        public async Task<bool> ExistsAsync(string id)
+        private async Task<bool> ExistsAsync(string id)
         {
             return await _context.Workouts
                 .AsNoTracking()
