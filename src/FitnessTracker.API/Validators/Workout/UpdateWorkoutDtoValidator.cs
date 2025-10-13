@@ -29,12 +29,6 @@ namespace FitnessTracker.API.Validators.Workout
                 .NotEmpty().WithMessage("CaloriesBurned is required")
                 .GreaterThan(0).WithMessage("CaloriesBurned must be grater than 0");
 
-            RuleFor(x => x.ProgressPhotos)
-                .NotNull().WithMessage("ProgressPhotos is required");
-            RuleForEach(x => x.ProgressPhotos)
-                .NotEmpty().WithMessage("ProgressPhoto is required")
-                .MinimumLength(0).WithMessage("ProgressPhoto length must be grater than 0");
-
             RuleFor(x => x.WorkoutDate)
                 .NotEmpty().WithMessage("WorkoutDate is required")
                 .LessThanOrEqualTo(DateTime.UtcNow).WithMessage("WorkoutDate must be grater than now");

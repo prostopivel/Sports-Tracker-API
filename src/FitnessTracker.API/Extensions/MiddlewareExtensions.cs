@@ -8,5 +8,10 @@ namespace FitnessTracker.API.Extensions
         {
             return builder.UseMiddleware<UserIdMiddleware>();
         }
+
+        public static IApplicationBuilder UseExceptionHandling(this IApplicationBuilder builder)
+        {
+            return builder.UseMiddleware<ExceptionHandlingMiddleware>();
+        }
     }
 }

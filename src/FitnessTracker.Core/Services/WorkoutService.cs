@@ -8,10 +8,13 @@ namespace FitnessTracker.Core.Services
     public class WorkoutService : IWorkoutService
     {
         private readonly IWorkoutRepository _workoutRepository;
+        private readonly IFileStorageService _fileStorageService;
 
-        public WorkoutService(IWorkoutRepository workoutRepository)
+        public WorkoutService(IWorkoutRepository workoutRepository,
+            IFileStorageService fileStorageService)
         {
             _workoutRepository = workoutRepository;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<IEnumerable<Workout>>> GetUserWorkoutsAsync(string userId)
@@ -38,7 +41,14 @@ namespace FitnessTracker.Core.Services
                 return (Result<Workout>)Result.Failure("Access to workout denied");
             }
 
-            return await _workoutRepository.AddAsync(workout);
+            var result = await _workoutRepository.AddAsync(workout);
+
+            if (result.IsSuccess)
+            {
+                _fileStorageService.CreateWorkoutDirectory(userId, workout.Id);
+            }
+
+            return result;
         }
 
         public async Task<Result<Workout>> UpdateForUserAsync(Workout workout, string userId)
@@ -60,7 +70,14 @@ namespace FitnessTracker.Core.Services
                 return (Result<bool>)Result.Failure("Access to workout denied");
             }
 
-            return await _workoutRepository.DeleteAsync(workoutId);
+            var result = await _workoutRepository.DeleteAsync(workoutId);
+
+            if (result.IsSuccess)
+            {
+                _fileStorageService.DeleteWorkoutDirectory(userId, workoutId);
+            }
+
+            return result;
         }
     }
 }

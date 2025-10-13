@@ -8,6 +8,5 @@ namespace FitnessTracker.API.DTOs.Requests.Workout
         List<ExerciseDto> Exercises,
         TimeSpan Duration,
         int CaloriesBurned,
-        List<string> ProgressPhotos,
         DateTime WorkoutDate);
 }

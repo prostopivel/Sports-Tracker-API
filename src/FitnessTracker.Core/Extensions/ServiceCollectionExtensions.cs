@@ -11,7 +11,7 @@ namespace FitnessTracker.Core.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddJWTServices(this IServiceCollection services,
+        public static IServiceCollection AddAuthServices(this IServiceCollection services,
             IConfiguration configuration)
         {
             var jwtSettings = configuration.GetSection(DatabaseSettings.SectionName)

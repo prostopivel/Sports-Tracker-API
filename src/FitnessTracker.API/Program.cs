@@ -3,6 +3,7 @@ using FitnessTracker.Core.Extensions;
 using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Core.Services;
 using FitnessTracker.Infrastructure.Extensions;
+using FitnessTracker.Infrastructure.Services;
 using FitnessTracker.Shared.Models;
 using FluentValidation;
 
@@ -24,12 +25,15 @@ namespace FitnessTracker.API
 
             builder.Services.Configure<DatabaseSettings>(
                 builder.Configuration.GetSection(DatabaseSettings.SectionName));
-
             builder.Services.Configure<JwtSettings>(
                 builder.Configuration.GetSection(JwtSettings.SectionName));
+            builder.Services.Configure<FileStorageSettings>(
+                builder.Configuration.GetSection(FileStorageSettings.SectionName));
 
             builder.Services.AddDatabaseServices(builder.Configuration);
-            builder.Services.AddJWTServices(builder.Configuration);
+            builder.Services.AddAuthServices(builder.Configuration);
+
+            builder.Services.AddScoped<IFileStorageService, FileStorageService>();
             builder.Services.AddScoped<IWorkoutService, WorkoutService>();
 
             var app = builder.Build();
@@ -45,7 +49,10 @@ namespace FitnessTracker.API
             app.UseAuthentication();
             app.UseAuthorization();
 
+            app.UseStaticFiles();
+
             app.UseUserIdMiddleware();
+            app.UseExceptionHandling();
 
             app.MapControllers();
             app.Run();
