@@ -18,23 +18,23 @@ namespace FitnessTracker.Core.Services
             _passwordHasher = passwordHasher;
         }
 
-        public async Task<AuthResult> LoginAsync(string email, string password)
+        public async Task<Result<string>> LoginAsync(string email, string password)
         {
             var user = await _userRepository.GetByEmailAsync(email);
             if (user == null || !_passwordHasher.VerifyPassword(password, user.PasswordHash))
             {
-                return AuthResult.Failure("Invalid credentials");
+                return (Result<string>)Result.Failure("Invalid credentials");
             }
 
             var token = _jwtService.GenerateToken(user);
-            return AuthResult.Success(token);
+            return Result.Success(token);
         }
 
-        public async Task<AuthResult> RegisterAsync(string username, string email, string password)
+        public async Task<Result<string>> RegisterAsync(string username, string email, string password)
         {
             if (!await _userRepository.IsEmailUniqueAsync(email))
             {
-                return AuthResult.Failure("User already exists");
+                return (Result<string>)Result.Failure("User already exists");
             }
 
             var passworHash = _passwordHasher.HashPassword(password);
@@ -49,7 +49,7 @@ namespace FitnessTracker.Core.Services
             await _userRepository.AddAsync(user);
 
             var token = _jwtService.GenerateToken(user);
-            return AuthResult.Success(token);
+            return Result.Success(token);
         }
     }
 }

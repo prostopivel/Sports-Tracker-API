@@ -1,8 +1,10 @@
+using FitnessTracker.API.Extensions;
 using FitnessTracker.Core.Extensions;
 using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Core.Services;
 using FitnessTracker.Infrastructure.Extensions;
 using FitnessTracker.Shared.Models;
+using FluentValidation;
 
 namespace FitnessTracker.API
 {
@@ -12,7 +14,10 @@ namespace FitnessTracker.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddLogging();
             builder.Services.AddControllers();
+            builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+            builder.Services.AddAutoMapper(c => c.AddMaps(typeof(Program).Assembly));
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -39,6 +44,8 @@ namespace FitnessTracker.API
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            app.UseUserIdMiddleware();
 
             app.MapControllers();
             app.Run();

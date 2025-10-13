@@ -1,5 +1,4 @@
 ﻿using FitnessTracker.Core.Entities;
-using FitnessTracker.Core.Interfaces.Repositories;
 using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Shared.Models;
 using Microsoft.Extensions.Options;
@@ -40,61 +39,6 @@ namespace FitnessTracker.Core.Services
                 signingCredentials: creds);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        public bool ValidateToken(string token)
-        {
-            try
-            {
-                var tokenHandler = new JwtSecurityTokenHandler();
-                var key = Encoding.UTF8.GetBytes(_jwtSettings.Secret);
-
-                tokenHandler.ValidateToken(token, new TokenValidationParameters
-                {
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(key),
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidIssuer = _jwtSettings.Issuer,
-                    ValidAudience = _jwtSettings.Audience,
-                    ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero
-                }, out _);
-
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        public string? GetUserIdFromToken(string token)
-        {
-            try
-            {
-                var tokenHandler = new JwtSecurityTokenHandler();
-                var jwtToken = tokenHandler.ReadJwtToken(token);
-                return jwtToken.Claims.First(claim => claim.Type == ClaimTypes.NameIdentifier).Value;
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        public string? GetEmailFromToken(string token)
-        {
-            try
-            {
-                var tokenHandler = new JwtSecurityTokenHandler();
-                var jwtToken = tokenHandler.ReadJwtToken(token);
-                return jwtToken.Claims.First(claim => claim.Type == ClaimTypes.Email).Value;
-            }
-            catch
-            {
-                return null;
-            }
         }
     }
 }

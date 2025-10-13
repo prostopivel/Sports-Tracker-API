@@ -1,6 +1,7 @@
 ﻿using FitnessTracker.Core.Entities;
 using FitnessTracker.Core.Interfaces.Repositories;
 using FitnessTracker.Infrastructure.Data;
+using FitnessTracker.Shared.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace FitnessTracker.Infrastructure.Repositories
@@ -14,58 +15,100 @@ namespace FitnessTracker.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId)
+        public async Task<Result<IEnumerable<Workout>>> GetUserWorkoutsAsync(string userId)
         {
-            return await _context.Workouts
-                .Where(w => w.UserId == userId)
-                .AsNoTracking()
-                .OrderByDescending(w => w.WorkoutDate)
-                .ToListAsync();
-        }
-
-        public async Task<Workout?> GetAsync(string id)
-        {
-            return await _context.Workouts
-                .AsNoTracking()
-                .FirstOrDefaultAsync(w => w.Id == id);
-        }
-
-        public async Task<bool> AddAsync(Workout workout)
-        {
-            if (await ExistsAsync(workout.Id))
+            try
             {
-                return false;
-            }
+                IEnumerable<Workout> workouts = await _context.Workouts
+                    .Where(w => w.UserId == userId)
+                    .AsNoTracking()
+                    .OrderByDescending(w => w.WorkoutDate)
+                    .ToListAsync();
 
-            await _context.Workouts.AddAsync(workout);
-            await _context.SaveChangesAsync();
-            return true;
+                return Result.Success(workouts);
+            }
+            catch (Exception ex)
+            {
+                return (Result<IEnumerable<Workout>>)Result.Failure($"Failed to get user workouts: {ex.Message}");
+            }
         }
 
-        public async Task<bool> UpdateAsync(Workout workout)
+        public async Task<Result<Workout>> GetAsync(string id)
         {
-            var existingWorkout = await _context.Workouts.FindAsync(workout.Id);
-            if (existingWorkout == null)
+            try
             {
-                return false;
-            }
+                var workout = await _context.Workouts
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(w => w.Id == id);
 
-            _context.Entry(existingWorkout).CurrentValues.SetValues(workout);
-            await _context.SaveChangesAsync();
-            return true;
+                if (workout == null)
+                    return (Result<Workout>)Result.Failure("Workout not found");
+
+                return Result.Success(workout);
+            }
+            catch (Exception ex)
+            {
+                return (Result<Workout>)Result.Failure($"Failed to get workout: {ex.Message}");
+            }
         }
 
-        public async Task<bool> DeleteAsync(string id)
+        public async Task<Result<Workout>> AddAsync(Workout workout)
         {
-            var entity = await _context.Workouts.FindAsync(id);
-            if (entity == null)
+            try
             {
-                return false;
-            }
+                if (await ExistsAsync(workout.Id))
+                {
+                    return (Result<Workout>)Result.Failure("Workout with this ID already exists");
+                }
 
-            _context.Workouts.Remove(entity);
-            await _context.SaveChangesAsync();
-            return true;
+                await _context.Workouts.AddAsync(workout);
+                await _context.SaveChangesAsync();
+                return Result.Success(workout);
+            }
+            catch (Exception ex)
+            {
+                return (Result<Workout>)Result.Failure($"Failed to add workout: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<Workout>> UpdateAsync(Workout workout)
+        {
+            try
+            {
+                var existingWorkout = await _context.Workouts.FindAsync(workout.Id);
+                if (existingWorkout == null)
+                {
+                    return (Result<Workout>)Result.Failure("Workout not found for update");
+                }
+
+                _context.Entry(existingWorkout).CurrentValues.SetValues(workout);
+                await _context.SaveChangesAsync();
+                return Result.Success(existingWorkout);
+            }
+            catch (Exception ex)
+            {
+                return (Result<Workout>)Result.Failure($"Failed to update workout: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<bool>> DeleteAsync(string id)
+        {
+            try
+            {
+                var entity = await _context.Workouts.FindAsync(id);
+                if (entity == null)
+                {
+                    return (Result<bool>)Result.Failure("Workout not found for deletion");
+                }
+
+                _context.Workouts.Remove(entity);
+                await _context.SaveChangesAsync();
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return (Result<bool>)Result.Failure($"Failed to delete workout: {ex.Message}");
+            }
         }
 
         private async Task<bool> ExistsAsync(string id)

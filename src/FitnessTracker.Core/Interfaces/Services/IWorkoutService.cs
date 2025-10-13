@@ -1,13 +1,14 @@
 ﻿using FitnessTracker.Core.Entities;
+using FitnessTracker.Shared.DTOs;
 
 namespace FitnessTracker.Core.Interfaces.Services
 {
     public interface IWorkoutService
     {
-        Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId);
-        Task<Workout?> GetAsync(string id);
-        Task<bool> AddAsync(Workout workout);
-        Task<bool> UpdateAsync(Workout workout);
-        Task<bool> DeleteAsync(string id);
+        Task<Result<IEnumerable<Workout>>> GetUserWorkoutsAsync(string userId);
+        Task<Result<Workout>> GetForUserAsync(string workoutId, string userId);
+        Task<Result<Workout>> AddForUserAsync(Workout workout, string userId);
+        Task<Result<Workout>> UpdateForUserAsync(Workout workout, string userId);
+        Task<Result<bool>> DeleteForUserAsync(string workoutId, string userId);
     }
 }
