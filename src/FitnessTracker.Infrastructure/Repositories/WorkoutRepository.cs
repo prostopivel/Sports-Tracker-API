@@ -25,11 +25,11 @@ namespace FitnessTracker.Infrastructure.Repositories
                     .OrderByDescending(w => w.WorkoutDate)
                     .ToListAsync();
 
-                return Result.Success(workouts);
+                return Result<IEnumerable<Workout>>.Success(workouts);
             }
             catch (Exception ex)
             {
-                return (Result<IEnumerable<Workout>>)Result.Failure($"Failed to get user workouts: {ex.Message}");
+                return Result<IEnumerable<Workout>>.Failure($"Failed to get user workouts: {ex.Message}");
             }
         }
 
@@ -42,13 +42,13 @@ namespace FitnessTracker.Infrastructure.Repositories
                     .FirstOrDefaultAsync(w => w.Id == id);
 
                 if (workout == null)
-                    return (Result<Workout>)Result.Failure("Workout not found");
+                    return Result<Workout>.Failure("Workout not found");
 
-                return Result.Success(workout);
+                return Result<Workout>.Success(workout);
             }
             catch (Exception ex)
             {
-                return (Result<Workout>)Result.Failure($"Failed to get workout: {ex.Message}");
+                return Result<Workout>.Failure($"Failed to get workout: {ex.Message}");
             }
         }
 
@@ -58,16 +58,16 @@ namespace FitnessTracker.Infrastructure.Repositories
             {
                 if (await ExistsAsync(workout.Id))
                 {
-                    return (Result<Workout>)Result.Failure("Workout with this ID already exists");
+                    return Result<Workout>.Failure("Workout with this ID already exists");
                 }
 
                 await _context.Workouts.AddAsync(workout);
                 await _context.SaveChangesAsync();
-                return Result.Success(workout);
+                return Result<Workout>.Success(workout);
             }
             catch (Exception ex)
             {
-                return (Result<Workout>)Result.Failure($"Failed to add workout: {ex.Message}");
+                return Result<Workout>.Failure($"Failed to add workout: {ex.Message}");
             }
         }
 
@@ -78,16 +78,19 @@ namespace FitnessTracker.Infrastructure.Repositories
                 var existingWorkout = await _context.Workouts.FindAsync(workout.Id);
                 if (existingWorkout == null)
                 {
-                    return (Result<Workout>)Result.Failure("Workout not found for update");
+                    return Result<Workout>.Failure("Workout not found for update");
                 }
+
+                //Temporarily: updating photos in the Workout is not possible
+                workout.ProgressPhotos = existingWorkout.ProgressPhotos;
 
                 _context.Entry(existingWorkout).CurrentValues.SetValues(workout);
                 await _context.SaveChangesAsync();
-                return Result.Success(existingWorkout);
+                return Result<Workout>.Success(existingWorkout);
             }
             catch (Exception ex)
             {
-                return (Result<Workout>)Result.Failure($"Failed to update workout: {ex.Message}");
+                return Result<Workout>.Failure($"Failed to update workout: {ex.Message}");
             }
         }
 
@@ -98,7 +101,7 @@ namespace FitnessTracker.Infrastructure.Repositories
                 var entity = await _context.Workouts.FindAsync(id);
                 if (entity == null)
                 {
-                    return (Result<bool>)Result.Failure("Workout not found for deletion");
+                    return Result<bool>.Failure("Workout not found for deletion");
                 }
 
                 _context.Workouts.Remove(entity);
@@ -107,7 +110,7 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
             catch (Exception ex)
             {
-                return (Result<bool>)Result.Failure($"Failed to delete workout: {ex.Message}");
+                return Result<bool>.Failure($"Failed to delete workout: {ex.Message}");
             }
         }
 

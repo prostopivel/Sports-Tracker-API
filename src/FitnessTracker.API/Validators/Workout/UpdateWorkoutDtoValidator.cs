@@ -12,7 +12,6 @@ namespace FitnessTracker.API.Validators.Workout
                 .Length(3, 50).WithMessage("Title must be between 3 and 50 characters");
 
             RuleFor(x => x.Type)
-                .NotEmpty().WithMessage("Type is required")
                 .IsInEnum().WithMessage("Type must be WorkoutType");
 
             RuleFor(x => x.Exercises)

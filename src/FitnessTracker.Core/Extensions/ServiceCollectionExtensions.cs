@@ -14,7 +14,7 @@ namespace FitnessTracker.Core.Extensions
         public static IServiceCollection AddAuthServices(this IServiceCollection services,
             IConfiguration configuration)
         {
-            var jwtSettings = configuration.GetSection(DatabaseSettings.SectionName)
+            var jwtSettings = configuration.GetSection(JwtSettings.SectionName)
                 .Get<JwtSettings>() ?? throw new InvalidOperationException("JWTSettings not configured");
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

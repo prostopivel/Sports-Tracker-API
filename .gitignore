@@ -45,6 +45,7 @@ CodeCoverage/
 https/*.pfx
 publish/
 test-publish/
+*uploads/
 
 # MSBuild Binary and Structured Log
 *.binlog

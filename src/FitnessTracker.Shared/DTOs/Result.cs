@@ -17,11 +17,8 @@
             Error = error;
         }
 
-        public static Result Success() => new Result(true, string.Empty);
-        public static Result Failure(string error) => new Result(false, error);
-
-        public static Result<T> Success<T>(T value) => new Result<T>(value, true, string.Empty);
-        public static Result<T> Failure<T>(string error) => new Result<T>(default, false, error);
+        public static Result Success() => new(true, string.Empty);
+        public static Result Failure(string error) => new(false, error);
     }
 
     public record Result<T> : Result
@@ -44,5 +41,8 @@
         {
             _value = value;
         }
+
+        public static Result<T> Success(T value) => new(value, true, string.Empty);
+        public static new Result<T> Failure(string error) => new(default, false, error);
     }
 }

@@ -14,7 +14,8 @@ namespace FitnessTracker.Infrastructure.Data.Configurations
 
             builder.Property(w => w.Id)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(36)
+                .ValueGeneratedOnAdd();
 
             builder.Property(w => w.UserId)
                 .IsRequired()

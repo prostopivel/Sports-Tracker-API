@@ -1,7 +1,6 @@
 ﻿using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Shared.DTOs;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FitnessTracker.API.Controllers
@@ -16,32 +15,25 @@ namespace FitnessTracker.API.Controllers
         {
             _fileStorageService = fileStorageService;
         }
-
         [HttpGet("photos")]
         [Authorize]
         public IActionResult GetPhoto([FromQuery] string photoUrl)
         {
             if (string.IsNullOrEmpty(photoUrl))
             {
-                return BadRequest(Result.Failure("Photo URL is required"));
+                return BadRequest("Photo URL is required");
             }
 
-            var result = _fileStorageService.GetPhoto(photoUrl, CurrentUserId);
+            var result = _fileStorageService.GetPhotoPath(photoUrl, CurrentUserId);
 
-            if (result.IsSuccess)
+            if (result.IsSuccess && result.Value != null)
             {
-                var stream = result.Value;
+                var filePath = result.Value;
                 var fileName = Path.GetFileName(photoUrl);
                 var contentType = GetContentType(fileName);
 
-                if (stream == null)
-                {
-                    return NotFound(Result.Failure("File not found"));
-                }
-
-                return File(stream, contentType, fileName, enableRangeProcessing: true);
+                return PhysicalFile(filePath, contentType, fileName, enableRangeProcessing: true);
             }
-
 
             if (result.Error?.Contains("not found", StringComparison.OrdinalIgnoreCase) == true)
             {
@@ -51,41 +43,6 @@ namespace FitnessTracker.API.Controllers
             if (result.Error?.Contains("access denied", StringComparison.OrdinalIgnoreCase) == true)
             {
                 return Forbid(result.Error);
-            }
-
-            return BadRequest(result.Error);
-        }
-
-        [HttpPost("workouts/{workoutId}/photos")]
-        [Authorize]
-        public async Task<IActionResult> UploadWorkoutPhotos(
-            string workoutId,
-            [FromForm] IEnumerable<IFormFile> photos)
-        {
-            if (photos == null || !photos.Any())
-            {
-                return BadRequest(Result.Failure("No photos provided"));
-            }
-
-            var result = await _fileStorageService.SaveWorkoutPhotosAsync(CurrentUserId, workoutId, photos);
-
-            if (result.IsSuccess)
-            {
-                return Ok(result.Value);
-            }
-
-            return BadRequest(result);
-        }
-
-        [HttpDelete("workouts/{workoutId}/photos")]
-        [Authorize]
-        public IActionResult DeleteWorkoutPhotos(string workoutId)
-        {
-            var result = _fileStorageService.DeleteWorkoutDirectory(CurrentUserId, workoutId);
-
-            if (result.IsSuccess)
-            {
-                return Ok(result);
             }
 
             return BadRequest(result.Error);

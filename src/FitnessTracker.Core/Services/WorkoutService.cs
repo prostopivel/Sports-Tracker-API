@@ -28,7 +28,7 @@ namespace FitnessTracker.Core.Services
 
             if (workoutResult?.Value?.UserId != userId)
             {
-                return (Result<Workout>)Result.Failure("Access to workout denied");
+                return Result<Workout>.Failure("Access to workout denied");
             }
 
             return workoutResult;
@@ -38,15 +38,10 @@ namespace FitnessTracker.Core.Services
         {
             if (workout?.UserId != userId)
             {
-                return (Result<Workout>)Result.Failure("Access to workout denied");
+                return Result<Workout>.Failure("Access to workout denied");
             }
 
             var result = await _workoutRepository.AddAsync(workout);
-
-            if (result.IsSuccess)
-            {
-                _fileStorageService.CreateWorkoutDirectory(userId, workout.Id);
-            }
 
             return result;
         }
@@ -55,7 +50,7 @@ namespace FitnessTracker.Core.Services
         {
             if (workout?.UserId != userId)
             {
-                return (Result<Workout>)Result.Failure("Access to workout denied");
+                return Result<Workout>.Failure("Access to workout denied");
             }
 
             return await _workoutRepository.UpdateAsync(workout);
@@ -67,15 +62,10 @@ namespace FitnessTracker.Core.Services
 
             if (workoutResult?.Value?.UserId != userId)
             {
-                return (Result<bool>)Result.Failure("Access to workout denied");
+                return Result<bool>.Failure("Access to workout denied");
             }
 
             var result = await _workoutRepository.DeleteAsync(workoutId);
-
-            if (result.IsSuccess)
-            {
-                _fileStorageService.DeleteWorkoutDirectory(userId, workoutId);
-            }
 
             return result;
         }

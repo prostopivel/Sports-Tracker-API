@@ -30,6 +30,7 @@ namespace FitnessTracker.API.Middleware
         {
             try
             {
+                _logger.LogInformation("ExceptionHandlingMiddleware: Processing request for {Path}", context.Request.Path);
                 await _next(context);
             }
             catch (Exception ex)
@@ -72,8 +73,7 @@ namespace FitnessTracker.API.Middleware
                     break;
             }
 
-            var json = JsonSerializer.Serialize(result, _jsonOptions);
-            await context.Response.WriteAsync(json);
+            await context.Response.WriteAsync(result.Error);
         }
     }
 }

@@ -12,7 +12,6 @@ namespace FitnessTracker.API.Validators.Workout
                 .Length(3, 50).WithMessage("Title must be between 3 and 50 characters");
 
             RuleFor(x => x.Type)
-                .NotEmpty().WithMessage("Type is required")
                 .IsInEnum().WithMessage("Type must be WorkoutType");
 
             RuleFor(x => x.Exercises)
@@ -31,9 +30,6 @@ namespace FitnessTracker.API.Validators.Workout
 
             RuleFor(x => x.ProgressPhotos)
                 .NotNull().WithMessage("ProgressPhotos is required");
-            RuleForEach(x => x.ProgressPhotos)
-                .NotEmpty().WithMessage("ProgressPhoto is required")
-                .MinimumLength(0).WithMessage("ProgressPhoto length must be grater than 0");
 
             RuleFor(x => x.WorkoutDate)
                 .NotEmpty().WithMessage("WorkoutDate is required")

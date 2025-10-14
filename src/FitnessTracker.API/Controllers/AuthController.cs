@@ -41,7 +41,13 @@ namespace FitnessTracker.API.Controllers
                 request.Username,
                 request.Email,
                 request.Password);
-            return Ok(result);
+
+            if (!result.IsSuccess)
+            {
+                return Unauthorized(result.Error);
+            }
+
+            return Ok(result.Value);
         }
 
         [HttpPost("login")]
@@ -59,7 +65,13 @@ namespace FitnessTracker.API.Controllers
             var result = await _authService.LoginAsync(
                 request.Email,
                 request.Password);
-            return Ok(result);
+
+            if (!result.IsSuccess)
+            {
+                return Unauthorized(result.Error);
+            }
+
+            return Ok(result.Value);
         }
     }
 }

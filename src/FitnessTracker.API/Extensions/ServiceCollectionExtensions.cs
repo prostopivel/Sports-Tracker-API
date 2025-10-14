@@ -1,47 +1,38 @@
-﻿namespace FitnessTracker.API.Extensions
+﻿using Microsoft.OpenApi.Models;
+
+namespace FitnessTracker.API.Extensions
 {
     public static class ServiceCollectionExtensions
     {
         public static IServiceCollection AddSwaggerServices(this IServiceCollection services)
         {
+            services.AddEndpointsApiExplorer();
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+                c.SwaggerDoc("v1", new OpenApiInfo
                 {
                     Title = "FitnessTracker API",
                     Version = "v1",
                     Description = "FitnessTracker API Documentation"
                 });
 
-                c.AddServer(new Microsoft.OpenApi.Models.OpenApiServer
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    Url = "http://localhost:5000",
-                    Description = "Local HTTP Server"
-                });
-
-                //c.AddServer(new Microsoft.OpenApi.Models.OpenApiServer
-                //{
-                //    Url = "https://localhost:5001",
-                //    Description = "Local HTTPS Server"
-                //});
-
-                c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-                {
-                    Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+                    Description = "JWT Authorization header using the Bearer scheme",
                     Name = "Authorization",
-                    In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-                    Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.ApiKey,
                     Scheme = "Bearer"
                 });
 
-                c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
                     {
-                        new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+                        new OpenApiSecurityScheme
                         {
-                            Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                            Reference = new OpenApiReference
                             {
-                                Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                                Type = ReferenceType.SecurityScheme,
                                 Id = "Bearer"
                             }
                         },

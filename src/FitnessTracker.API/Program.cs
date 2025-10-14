@@ -6,6 +6,9 @@ using FitnessTracker.Infrastructure.Extensions;
 using FitnessTracker.Infrastructure.Services;
 using FitnessTracker.Shared.Models;
 using FluentValidation;
+using Microsoft.OpenApi;
+using Microsoft.OpenApi.Extensions;
+using Swashbuckle.AspNetCore.Swagger;
 
 namespace FitnessTracker.API
 {
@@ -42,15 +45,14 @@ namespace FitnessTracker.API
                 {
                     policy.AllowAnyHeader()
                           .AllowAnyMethod()
-                          .AllowAnyOrigin();
+                          .AllowAnyOrigin()
+                          .WithExposedHeaders("Content-Disposition");
                 });
             });
 
             var app = builder.Build();
 
             app.UseCors("AllowAll");
-
-            app.UseExceptionHandling();
 
             if (app.Environment.IsDevelopment())
             {
@@ -59,6 +61,10 @@ namespace FitnessTracker.API
                 {
                     c.SwaggerEndpoint("/swagger/v1/swagger.json", "FitnessTracker API v1");
                     c.RoutePrefix = "swagger";
+
+                    c.ConfigObject.AdditionalItems["requestInterceptor"] =
+                        "function(request) { return request; }";
+
                 });
             }
 
@@ -69,6 +75,10 @@ namespace FitnessTracker.API
             app.UseAuthentication();
             app.UseAuthorization();
 
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseExceptionHandling();
+            }
             app.UseUserIdMiddleware();
 
             app.MapControllers();
@@ -76,6 +86,15 @@ namespace FitnessTracker.API
             app.MapGet("/health", () => "API is running");
 
             app.MapGet("/", () => Results.Redirect("/swagger"));
+
+            app.MapGet("/swagger/v1/swagger.json", async (HttpContext context) =>
+            {
+                var swaggerProvider = context.RequestServices.GetRequiredService<ISwaggerProvider>();
+                var swagger = swaggerProvider.GetSwagger("v1");
+
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsync(swagger.SerializeAsJson(OpenApiSpecVersion.OpenApi3_0));
+            }).ExcludeFromDescription();
 
             app.Run();
         }

@@ -17,6 +17,7 @@ namespace FitnessTracker.API.Middleware
         {
             if (!(context.User?.Identity?.IsAuthenticated ?? false))
             {
+                _logger.LogInformation("UserIdMiddleware: Processing request for {Path}", context.Request.Path);
                 await _next(context);
                 return;
             }

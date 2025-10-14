@@ -5,9 +5,8 @@ namespace FitnessTracker.Core.Interfaces.Services
 {
     public interface IFileStorageService
     {
-        Result<Stream> GetPhoto(string photoUrl, string userId);
-        Task<Result<IEnumerable<string>>> SaveWorkoutPhotosAsync(string userId, string workoutId, IEnumerable<IFormFile> photos);
-        Result<string> CreateWorkoutDirectory(string userId, string workoutId);
-        Result DeleteWorkoutDirectory(string userId, string workoutId);
+        Result<string> GetPhotoPath(string photoUrl, string userId);
+        Task<Result<IEnumerable<string>>> SaveWorkoutPhotosAsync(string userId, IEnumerable<IFormFile> photos);
+        Result DeleteWorkoutDirectory(string userId, IEnumerable<string> photoUrls);
     }
 }
