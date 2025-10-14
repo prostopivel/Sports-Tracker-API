@@ -3,7 +3,6 @@ using FitnessTracker.Infrastructure.Data.Converters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using System.Text.Json;
 
 namespace FitnessTracker.Infrastructure.Data.Configurations
 {

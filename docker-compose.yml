@@ -32,7 +32,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: admin@fitnesstracker.com
       PGADMIN_DEFAULT_PASSWORD: admin
     ports:
-      - "8080:80"
+      - "8082:80"
     networks:
       - fitness-network
     depends_on:
@@ -55,7 +55,7 @@ services:
       FileStorage__Path: "/app/storage"
     ports:
       - "5000:8080"
-      - "5001:8081"
+    #  - "5001:8081"
     volumes:
       - storage_data:/app/storage
       - ./logs:/app/logs
@@ -66,25 +66,10 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  # Redis
-  redis:
-    image: redis:7-alpine
-    container_name: fitness-tracker-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - fitness-network
-    command: redis-server --appendonly yes
-    restart: unless-stopped
-
 volumes:
   postgres_data:
     driver: local
   storage_data:
-    driver: local
-  redis_data:
     driver: local
 
 networks:

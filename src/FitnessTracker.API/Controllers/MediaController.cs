@@ -1,6 +1,7 @@
 ﻿using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Shared.DTOs;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FitnessTracker.API.Controllers

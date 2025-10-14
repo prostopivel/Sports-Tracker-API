@@ -21,7 +21,7 @@ namespace FitnessTracker.API
             builder.Services.AddAutoMapper(c => c.AddMaps(typeof(Program).Assembly));
 
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerServices();
 
             builder.Services.Configure<DatabaseSettings>(
                 builder.Configuration.GetSection(DatabaseSettings.SectionName));
@@ -36,25 +36,47 @@ namespace FitnessTracker.API
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
             builder.Services.AddScoped<IWorkoutService, WorkoutService>();
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll", policy =>
+                {
+                    policy.AllowAnyHeader()
+                          .AllowAnyMethod()
+                          .AllowAnyOrigin();
+                });
+            });
+
             var app = builder.Build();
+
+            app.UseCors("AllowAll");
+
+            app.UseExceptionHandling();
 
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
-                app.UseSwaggerUI();
+                app.UseSwaggerUI(c =>
+                {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "FitnessTracker API v1");
+                    c.RoutePrefix = "swagger";
+                });
             }
 
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
+
+            app.UseStaticFiles();
 
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.UseStaticFiles();
-
             app.UseUserIdMiddleware();
-            app.UseExceptionHandling();
 
             app.MapControllers();
+
+            app.MapGet("/health", () => "API is running");
+
+            app.MapGet("/", () => Results.Redirect("/swagger"));
+
             app.Run();
         }
     }
