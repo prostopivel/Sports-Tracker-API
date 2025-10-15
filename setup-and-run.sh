@@ -18,6 +18,12 @@ if [ ! -f "src/FitnessTracker.API/FitnessTracker.API.csproj" ]; then
     exit 1
 fi
 
+echo "Creating empty wwwroot directory for images..."
+mkdir -p src/FitnessTracker.API/wwwroot
+
+echo "Adding .gitkeep to track empty wwwroot in Git..."
+touch src/FitnessTracker.API/wwwroot/.gitkeep
+
 echo "Generating HTTPS certificate..."
 dotnet dev-certs https --export-path ./https/aspnetapp.pfx --password "PavelIsCoolProgrammer2025" --trust
 
