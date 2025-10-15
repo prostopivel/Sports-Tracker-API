@@ -9,16 +9,17 @@ namespace FitnessTracker.Infrastructure.Services
 {
     public class FileStorageService : IFileStorageService
     {
-        private readonly string _defautPath;
         private readonly FileStorageSettings _fileStorageSettings;
 
         public FileStorageService(IWebHostEnvironment environment,
             IOptions<FileStorageSettings> fileStorageSettings)
         {
             _fileStorageSettings = fileStorageSettings.Value;
-            _defautPath = Path.Combine(environment.WebRootPath, "uploads", "users");
+            _fileStorageSettings.UploadPath = string.IsNullOrEmpty(_fileStorageSettings.UploadPath)
+                ? Path.Combine(environment.WebRootPath, "uploads", "users")
+                : _fileStorageSettings.UploadPath;
 
-            Directory.CreateDirectory(_defautPath);
+            Directory.CreateDirectory(_fileStorageSettings.UploadPath);
         }
 
         public Result<string> GetPhotoPath(string photoUrl, string userId)
@@ -31,8 +32,8 @@ namespace FitnessTracker.Infrastructure.Services
                     return Result<string>.Failure("Invalid photo URL");
                 }
 
-                var userDirectory = Path.Combine(_defautPath, userId);
-                var fullPath = Path.Combine(_defautPath, userId, "workouts", fileName);
+                var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
+                var fullPath = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts", fileName);
 
                 if (!fullPath.StartsWith(userDirectory))
                 {
@@ -78,9 +79,9 @@ namespace FitnessTracker.Infrastructure.Services
                         return Result<IEnumerable<string>>.Failure("Invalid photo URL");
                     }
 
-                    var userDirectory = Path.Combine(_defautPath, userId);
+                    var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
 
-                    var fullPath = Path.Combine(_defautPath, userId, "workouts", fileName);
+                    var fullPath = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts", fileName);
 
                     if (!fullPath.StartsWith(userDirectory))
                     {
@@ -110,16 +111,16 @@ namespace FitnessTracker.Infrastructure.Services
                     return Result.Failure("Invalid photo URL");
                 }
 
-                var userDirectory = Path.Combine(_defautPath, userId);
+                var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
 
-                var fullPath = Path.Combine(_defautPath, userId, "workouts", fileName);
+                var fullPath = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts", fileName);
 
                 if (!fullPath.StartsWith(userDirectory))
                 {
                     return Result.Failure("Access denied");
                 }
 
-                if (!File.Exists(fullPath))
+                if (File.Exists(fullPath))
                 {
                     File.Delete(fullPath);
                 }
@@ -166,7 +167,7 @@ namespace FitnessTracker.Infrastructure.Services
 
         private Result<string> CreateWorkoutDirectory(string userId)
         {
-            var path = Path.Combine(_defautPath, userId, "workouts");
+            var path = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts");
             if (Directory.Exists(path))
             {
                 return Result<string>.Success(path);

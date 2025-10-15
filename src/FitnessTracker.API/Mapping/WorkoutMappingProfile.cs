@@ -18,9 +18,7 @@ namespace FitnessTracker.API.Mapping
                 .ForMember(dest => dest.UserId, opt => opt.Ignore());
 
             CreateMap<UpdateWorkoutDto, Workout>()
-                .ForMember(dest => dest.Id, opt => opt.Ignore())
-                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
-                .ForMember(dest => dest.UserId, opt => opt.Ignore());
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore());
 
             CreateMap<ExerciseDto, Exercise>();
             CreateMap<Exercise, ExerciseDto>();

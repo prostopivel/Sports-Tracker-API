@@ -3,6 +3,8 @@
 namespace FitnessTracker.API.DTOs.Requests.Workout
 {
     public record UpdateWorkoutDto(
+        string Id,
+        string UserId,
         string Title,
         WorkoutType Type,
         List<ExerciseDto> Exercises,

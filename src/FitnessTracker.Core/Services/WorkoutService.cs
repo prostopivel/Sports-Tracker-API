@@ -26,6 +26,11 @@ namespace FitnessTracker.Core.Services
         {
             var workoutResult = await _workoutRepository.GetAsync(workoutId);
 
+            if (!workoutResult.IsSuccess)
+            {
+                return Result<Workout>.Failure(workoutResult.Error);
+            }
+
             if (workoutResult?.Value?.UserId != userId)
             {
                 return Result<Workout>.Failure("Access to workout denied");

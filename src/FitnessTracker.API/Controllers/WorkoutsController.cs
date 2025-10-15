@@ -1,15 +1,12 @@
 ﻿using AutoMapper;
 using FitnessTracker.API.DTOs;
-using FitnessTracker.API.DTOs.Requests;
 using FitnessTracker.API.DTOs.Requests.Workout;
 using FitnessTracker.API.DTOs.Responses.Workout;
-using FitnessTracker.API.Mapping;
 using FitnessTracker.Core.Entities;
 using FitnessTracker.Core.Interfaces.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 using System.Text.Json;
 
 namespace FitnessTracker.API.Controllers
@@ -66,13 +63,13 @@ namespace FitnessTracker.API.Controllers
             return Ok(_mapper.Map<IEnumerable<GetWorkoutDto>>(result.Value));
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{workoutId}")]
         [Authorize]
-        public async Task<ActionResult<GetWorkoutDto>> GetWorkout([FromRoute] string userId)
+        public async Task<ActionResult<GetWorkoutDto>> GetWorkout([FromRoute] string workoutId)
         {
-            var result = await _workoutService.GetForUserAsync(userId, CurrentUserId);
+            var result = await _workoutService.GetForUserAsync(workoutId, CurrentUserId);
 
-            if (result == null)
+            if (result.Error.Contains("not found"))
             {
                 return NotFound("Workout not found");
             }
@@ -180,6 +177,7 @@ namespace FitnessTracker.API.Controllers
             }
 
             var workout = _mapper.Map<Workout>(request);
+
             var result = await _workoutService.UpdateForUserAsync(workout, CurrentUserId);
 
             if (!result.IsSuccess)
@@ -193,11 +191,11 @@ namespace FitnessTracker.API.Controllers
             return Ok(_mapper.Map<GetWorkoutDto>(result.Value));
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{workoutId}")]
         [Authorize]
-        public async Task<IActionResult> DeleteWorkout([FromRoute] string userId)
+        public async Task<IActionResult> DeleteWorkout([FromRoute] string workoutId)
         {
-            var workoutResult = await _workoutService.GetForUserAsync(userId, CurrentUserId);
+            var workoutResult = await _workoutService.GetForUserAsync(workoutId, CurrentUserId);
 
             if (workoutResult == null)
             {
@@ -212,7 +210,7 @@ namespace FitnessTracker.API.Controllers
                 });
             }
 
-            var photoResult = _fileStorageService.DeleteWorkoutDirectory(userId, workoutResult.Value.ProgressPhotos);
+            var photoResult = _fileStorageService.DeleteWorkoutDirectory(workoutId, workoutResult.Value.ProgressPhotos);
 
             if (!photoResult.IsSuccess)
             {
@@ -222,7 +220,7 @@ namespace FitnessTracker.API.Controllers
                 });
             }
 
-            var result = await _workoutService.DeleteForUserAsync(userId, CurrentUserId);
+            var result = await _workoutService.DeleteForUserAsync(workoutId, CurrentUserId);
 
             if (!result.IsSuccess)
             {
