@@ -34,8 +34,9 @@ namespace FitnessTracker.API
                 builder.Configuration.GetSection(FileStorageSettings.SectionName));
 
             builder.Services.AddDatabaseServices(builder.Configuration);
-            builder.Services.AddAuthServices(builder.Configuration);
-
+            builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+            builder.Services.AddJwtServices(builder.Configuration);
+            builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
             builder.Services.AddScoped<IWorkoutService, WorkoutService>();
 

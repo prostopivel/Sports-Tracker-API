@@ -14,37 +14,18 @@ namespace FitnessTracker.API.Controllers
         {
             _fileStorageService = fileStorageService;
         }
+
         [HttpGet("photos")]
         [Authorize]
         public IActionResult GetPhoto([FromQuery] string photoUrl)
         {
-            if (string.IsNullOrEmpty(photoUrl))
-            {
-                return BadRequest("Photo URL is required");
-            }
-
             var result = _fileStorageService.GetPhotoPath(photoUrl, CurrentUserId);
 
-            if (result.IsSuccess && result.Value != null)
-            {
-                var filePath = result.Value;
-                var fileName = Path.GetFileName(photoUrl);
-                var contentType = GetContentType(fileName);
+            var filePath = result;
+            var fileName = Path.GetFileName(photoUrl);
+            var contentType = GetContentType(fileName);
 
-                return PhysicalFile(filePath, contentType, fileName, enableRangeProcessing: true);
-            }
-
-            if (result.Error?.Contains("not found", StringComparison.OrdinalIgnoreCase) == true)
-            {
-                return NotFound(result.Error);
-            }
-
-            if (result.Error?.Contains("access denied", StringComparison.OrdinalIgnoreCase) == true)
-            {
-                return Forbid(result.Error);
-            }
-
-            return BadRequest(result.Error);
+            return PhysicalFile(filePath, contentType, fileName, enableRangeProcessing: true);
         }
 
         #region Internal implementation

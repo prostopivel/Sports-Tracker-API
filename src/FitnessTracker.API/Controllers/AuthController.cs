@@ -28,13 +28,12 @@ namespace FitnessTracker.API.Controllers
             var validationResult = await _registerValidator.ValidateAsync(request);
             if (!validationResult.IsValid)
             {
-                return BadRequest(new
+                var errors = validationResult.Errors.Select(e => new
                 {
-                    errors = validationResult.Errors.Select(e => new {
-                        field = e.PropertyName,
-                        message = e.ErrorMessage
-                    })
+                    field = e.PropertyName,
+                    message = e.ErrorMessage
                 });
+                throw new Core.Exceptions.ValidationException("Validation failed", errors);
             }
 
             var result = await _authService.RegisterAsync(
@@ -42,12 +41,7 @@ namespace FitnessTracker.API.Controllers
                 request.Email,
                 request.Password);
 
-            if (!result.IsSuccess)
-            {
-                return Unauthorized(result.Error);
-            }
-
-            return Ok(result.Value);
+            return Ok(result);
         }
 
         [HttpPost("login")]
@@ -56,22 +50,19 @@ namespace FitnessTracker.API.Controllers
             var validationResult = await _loginValidator.ValidateAsync(request);
             if (!validationResult.IsValid)
             {
-                return BadRequest(new
+                var errors = validationResult.Errors.Select(e => new
                 {
-                    errors = validationResult.Errors.Select(e => e.ErrorMessage)
+                    field = e.PropertyName,
+                    message = e.ErrorMessage
                 });
+                throw new Core.Exceptions.ValidationException("Validation failed", errors);
             }
 
             var result = await _authService.LoginAsync(
                 request.Email,
                 request.Password);
 
-            if (!result.IsSuccess)
-            {
-                return Unauthorized(result.Error);
-            }
-
-            return Ok(result.Value);
+            return Ok(result);
         }
     }
 }
