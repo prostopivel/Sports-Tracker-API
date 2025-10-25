@@ -47,6 +47,19 @@ namespace FitnessTracker.API.Middleware
 
             switch (exception)
             {
+                case OperationCanceledException or TaskCanceledException:
+                    context.Response.StatusCode = (int)HttpStatusCode.RequestTimeout;
+                    response = new ErrorResponse
+                    {
+                        Error = "Request was cancelled",
+                        Code = "REQUEST_CANCELLED",
+                        Details = _env.IsDevelopment()
+                            ? new { reason = exception.Message }
+                            : null
+                    };
+                    _logger.LogInformation("Request was cancelled by the client");
+                    break;
+
                 case ValidationException validationEx:
                     context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
                     response = new ErrorResponse

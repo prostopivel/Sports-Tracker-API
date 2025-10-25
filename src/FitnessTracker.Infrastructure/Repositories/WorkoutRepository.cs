@@ -19,7 +19,8 @@ namespace FitnessTracker.Infrastructure.Repositories
             _logger = logger;
         }
 
-        public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId)
+        public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId,
+            CancellationToken cancellationToken = default)
         {
             try
             {
@@ -27,7 +28,7 @@ namespace FitnessTracker.Infrastructure.Repositories
                     .Where(w => w.UserId == userId)
                     .AsNoTracking()
                     .OrderByDescending(w => w.WorkoutDate)
-                    .ToListAsync();
+                    .ToListAsync(cancellationToken);
 
                 return workouts;
             }
@@ -38,13 +39,14 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
-        public async Task<Workout> GetAsync(string id)
+        public async Task<Workout> GetAsync(string id,
+            CancellationToken cancellationToken = default)
         {
             try
             {
                 var workout = await _context.Workouts
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(w => w.Id == id);
+                    .FirstOrDefaultAsync(w => w.Id == id, cancellationToken);
 
                 return workout
                     ?? throw new NotFoundException("Workout", id);
@@ -56,17 +58,18 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
-        public async Task<Workout> AddAsync(Workout workout)
+        public async Task<Workout> AddAsync(Workout workout,
+            CancellationToken cancellationToken = default)
         {
             try
             {
-                if (await ExistsAsync(workout.Id))
+                if (await ExistsAsync(workout.Id, cancellationToken))
                 {
                     throw new ConflictException($"Workout with ID '{workout.Id}' already exists");
                 }
 
-                await _context.Workouts.AddAsync(workout);
-                await _context.SaveChangesAsync();
+                await _context.Workouts.AddAsync(workout, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
 
                 return workout;
             }
@@ -82,18 +85,19 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
-        public async Task<Workout> UpdateAsync(Workout workout)
+        public async Task<Workout> UpdateAsync(Workout workout,
+            CancellationToken cancellationToken = default)
         {
             try
             {
                 var existingWorkout = await _context.Workouts
-                    .FirstOrDefaultAsync(w => w.Id == workout.Id)
+                    .FirstOrDefaultAsync(w => w.Id == workout.Id, cancellationToken)
                     ?? throw new NotFoundException("Workout", workout.Id);
 
                 workout.ProgressPhotos = existingWorkout.ProgressPhotos;
 
                 _context.Entry(existingWorkout).CurrentValues.SetValues(workout);
-                await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync(cancellationToken);
 
                 return existingWorkout;
             }
@@ -109,15 +113,16 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
-        public async Task DeleteAsync(string id)
+        public async Task DeleteAsync(string id,
+            CancellationToken cancellationToken = default)
         {
             try
             {
-                var entity = await _context.Workouts.FindAsync(id)
+                var entity = await _context.Workouts.FindAsync(id, cancellationToken)
                     ?? throw new NotFoundException("Workout", id);
 
                 _context.Workouts.Remove(entity);
-                await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync(cancellationToken);
             }
             catch (DbUpdateException ex)
             {
@@ -131,7 +136,8 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
-        private async Task<bool> ExistsAsync(string id)
+        private async Task<bool> ExistsAsync(string id,
+            CancellationToken cancellationToken = default)
         {
             return await _context.Workouts
                 .AsNoTracking()

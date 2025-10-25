@@ -27,51 +27,56 @@ namespace FitnessTracker.API.Controllers
 
         [HttpGet]
         [Authorize]
-        public async Task<ActionResult<IEnumerable<GetWorkoutDto>>> GetUserWorkouts()
+        public async Task<ActionResult<IEnumerable<GetWorkoutDto>>> GetUserWorkouts(
+            CancellationToken cancellationToken)
         {
-            var result = await _workoutsFacade.GetUserWorkoutsAsync(CurrentUserId);
+            var result = await _workoutsFacade.GetUserWorkoutsAsync(CurrentUserId, cancellationToken);
 
             return Ok(result);
         }
 
         [HttpGet("{workoutId}")]
         [Authorize]
-        public async Task<ActionResult<GetWorkoutDto>> GetWorkout([FromRoute] string workoutId)
+        public async Task<ActionResult<GetWorkoutDto>> GetWorkout([FromRoute] string workoutId,
+            CancellationToken cancellationToken)
         {
-            var result = await _workoutsFacade.GetForUserAsync(workoutId, CurrentUserId);
+            var result = await _workoutsFacade.GetForUserAsync(workoutId, CurrentUserId, cancellationToken);
 
             return Ok(result);
         }
 
         [HttpPost]
         [Authorize]
-        public async Task<ActionResult<GetWorkoutDto>> AddWorkout([FromForm] AddWorkoutFormRequest formRequest)
+        public async Task<ActionResult<GetWorkoutDto>> AddWorkout([FromForm] AddWorkoutFormRequest formRequest,
+            CancellationToken cancellationToken)
         {
             var addWorkoutDto = formRequest.ConvertToAddWorkoutDto();
 
-            await _addWorkoutValidator.ValidateRequestAsync(addWorkoutDto);
+            await _addWorkoutValidator.ValidateRequestAsync(addWorkoutDto, cancellationToken);
 
-            var result = await _workoutsFacade.AddForUserAsync(addWorkoutDto, CurrentUserId);
+            var result = await _workoutsFacade.AddForUserAsync(addWorkoutDto, CurrentUserId, cancellationToken);
 
             return Ok(result);
         }
 
         [HttpPut]
         [Authorize]
-        public async Task<ActionResult<GetWorkoutDto>> UpdateWorkout([FromBody] UpdateWorkoutDto request)
+        public async Task<ActionResult<GetWorkoutDto>> UpdateWorkout([FromBody] UpdateWorkoutDto request,
+            CancellationToken cancellationToken)
         {
-            await _updateWorkoutValidator.ValidateRequestAsync(request);
+            await _updateWorkoutValidator.ValidateRequestAsync(request, cancellationToken);
 
-            var result = await _workoutsFacade.UpdateForUserAsync(request, CurrentUserId);
+            var result = await _workoutsFacade.UpdateForUserAsync(request, CurrentUserId, cancellationToken);
 
             return Ok(result);
         }
 
         [HttpDelete("{workoutId}")]
         [Authorize]
-        public async Task<IActionResult> DeleteWorkout([FromRoute] string workoutId)
+        public async Task<IActionResult> DeleteWorkout([FromRoute] string workoutId,
+            CancellationToken cancellationToken)
         {
-            await _workoutsFacade.DeleteForUserAsync(workoutId, CurrentUserId);
+            await _workoutsFacade.DeleteForUserAsync(workoutId, CurrentUserId, cancellationToken);
 
             return NoContent();
         }

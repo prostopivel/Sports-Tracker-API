@@ -24,26 +24,30 @@ namespace FitnessTracker.API.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
+        public async Task<IActionResult> Register([FromBody] RegisterRequestDto request,
+            CancellationToken cancellationToken)
         {
             await _registerValidator.ValidateRequestAsync(request);
 
             var result = await _authService.RegisterAsync(
                 request.Username,
                 request.Email,
-                request.Password);
+                request.Password,
+                cancellationToken);
 
             return Ok(result);
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto request,
+            CancellationToken cancellationToken)
         {
             await _loginValidator.ValidateRequestAsync(request);
 
             var result = await _authService.LoginAsync(
                 request.Email,
-                request.Password);
+                request.Password,
+                cancellationToken);
 
             return Ok(result);
         }

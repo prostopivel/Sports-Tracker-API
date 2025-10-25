@@ -21,9 +21,11 @@ namespace FitnessTracker.Core.Services
             _passwordHasher = passwordHasher;
         }
 
-        public async Task<string> LoginAsync(string email, string password)
+        public async Task<string> LoginAsync(string email,
+            string password,
+            CancellationToken cancellationToken = default)
         {
-            var user = await _userRepository.GetByEmailAsync(email);
+            var user = await _userRepository.GetByEmailAsync(email, cancellationToken);
             if (user == null || !_passwordHasher.VerifyPassword(password, user.PasswordHash))
             {
                 throw new UnauthorizedException("Invalid credentials");
@@ -32,9 +34,12 @@ namespace FitnessTracker.Core.Services
             return _jwtService.GenerateToken(user);
         }
 
-        public async Task<string> RegisterAsync(string username, string email, string password)
+        public async Task<string> RegisterAsync(string username,
+            string email,
+            string password,
+            CancellationToken cancellationToken = default)
         {
-            if (!await _userRepository.IsEmailUniqueAsync(email))
+            if (!await _userRepository.IsEmailUniqueAsync(email, cancellationToken))
             {
                 throw new ConflictException("User with this email already exists");
             }
@@ -48,7 +53,7 @@ namespace FitnessTracker.Core.Services
                 PasswordHash = passwordHash,
             };
 
-            await _userRepository.AddAsync(user);
+            await _userRepository.AddAsync(user, cancellationToken);
 
             return _jwtService.GenerateToken(user);
         }

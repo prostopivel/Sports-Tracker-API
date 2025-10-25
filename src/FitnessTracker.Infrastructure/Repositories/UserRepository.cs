@@ -19,13 +19,14 @@ namespace FitnessTracker.Infrastructure.Repositories
             _logger = logger;
         }
 
-        public async Task<User> GetByEmailAsync(string email)
+        public async Task<User> GetByEmailAsync(string email,
+            CancellationToken cancellationToken = default)
         {
             try
             {
                 var user = await _context.Users
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(user => user.Email == email);
+                    .FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
 
                 return user
                     ?? throw new NotFoundException("User", email);
@@ -37,12 +38,13 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
-        public async Task AddAsync(User user)
+        public async Task AddAsync(User user,
+            CancellationToken cancellationToken = default)
         {
             try
             {
-                await _context.Users.AddAsync(user);
-                await _context.SaveChangesAsync();
+                await _context.Users.AddAsync(user, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
             }
             catch (DbUpdateException ex)
             {
@@ -56,11 +58,12 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
-        public async Task<bool> IsEmailUniqueAsync(string email)
+        public async Task<bool> IsEmailUniqueAsync(string email,
+            CancellationToken cancellationToken = default)
         {
             return !await _context.Users
                 .AsNoTracking()
-                .AnyAsync(user => user.Email == email);
+                .AnyAsync(user => user.Email == email, cancellationToken);
         }
     }
 }

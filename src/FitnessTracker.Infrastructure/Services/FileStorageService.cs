@@ -60,7 +60,8 @@ namespace FitnessTracker.Infrastructure.Services
 
         public async Task<IEnumerable<string>> SaveWorkoutPhotosAsync(
             string userId,
-            IEnumerable<IFormFile> photos)
+            IEnumerable<IFormFile> photos,
+            CancellationToken cancellationToken = default)
         {
             if (photos == null || !photos.Any())
             {
@@ -102,7 +103,7 @@ namespace FitnessTracker.Infrastructure.Services
                     }
 
                     using var stream = new FileStream(fullPath, FileMode.Create);
-                    await photo.File.CopyToAsync(stream);
+                    await photo.File.CopyToAsync(stream, cancellationToken);
 
                     savedUrls.Add(photo.Url);
                     savedFiles.Add(fullPath);

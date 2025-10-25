@@ -20,50 +20,59 @@ namespace FitnessTracker.Application.Facades
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<GetWorkoutDto>> GetUserWorkoutsAsync(string userId)
+        public async Task<IEnumerable<GetWorkoutDto>> GetUserWorkoutsAsync(string userId,
+            CancellationToken cancellationToken = default)
         {
-            var result = await _workoutService.GetUserWorkoutsAsync(userId);
+            var result = await _workoutService.GetUserWorkoutsAsync(userId, cancellationToken);
 
             return _mapper.Map<IEnumerable<GetWorkoutDto>>(result);
         }
 
-        public async Task<GetWorkoutDto> GetForUserAsync(string workoutId, string userId)
+        public async Task<GetWorkoutDto> GetForUserAsync(string workoutId,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
-            var result = await _workoutService.GetForUserAsync(workoutId, userId);
+            var result = await _workoutService.GetForUserAsync(workoutId, userId, cancellationToken);
 
             return _mapper.Map<GetWorkoutDto>(result);
         }
 
-        public async Task<GetWorkoutDto> AddForUserAsync(AddWorkoutDto addWorkoutDto, string userId)
+        public async Task<GetWorkoutDto> AddForUserAsync(AddWorkoutDto addWorkoutDto,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
-            var urls = await _fileStorageService.SaveWorkoutPhotosAsync(userId, addWorkoutDto.ProgressPhotos);
+            var urls = await _fileStorageService.SaveWorkoutPhotosAsync(userId, addWorkoutDto.ProgressPhotos, cancellationToken);
 
             var workout = _mapper.Map<Workout>(addWorkoutDto);
             workout.UserId = userId;
             workout.ProgressPhotos = [.. urls];
             workout.CreatedAt = DateTime.UtcNow;
 
-            var result = await _workoutService.AddForUserAsync(workout, userId);
+            var result = await _workoutService.AddForUserAsync(workout, userId, cancellationToken);
 
             return _mapper.Map<GetWorkoutDto>(result);
         }
 
-        public async Task<GetWorkoutDto> UpdateForUserAsync(UpdateWorkoutDto updateWorkoutDto, string userId)
+        public async Task<GetWorkoutDto> UpdateForUserAsync(UpdateWorkoutDto updateWorkoutDto,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
             var workout = _mapper.Map<Workout>(updateWorkoutDto);
 
-            var result = await _workoutService.UpdateForUserAsync(workout, userId);
+            var result = await _workoutService.UpdateForUserAsync(workout, userId, cancellationToken);
 
             return _mapper.Map<GetWorkoutDto>(result);
         }
 
-        public async Task DeleteForUserAsync(string workoutId, string userId)
+        public async Task DeleteForUserAsync(string workoutId,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
-            var workout = await _workoutService.GetForUserAsync(workoutId, userId);
+            var workout = await _workoutService.GetForUserAsync(workoutId, userId, cancellationToken);
 
             _fileStorageService.DeleteWorkoutPhotos(workoutId, workout.ProgressPhotos);
 
-            await _workoutService.DeleteForUserAsync(workoutId, userId);
+            await _workoutService.DeleteForUserAsync(workoutId, userId, cancellationToken);
         }
     }
 }

@@ -4,8 +4,8 @@ namespace FitnessTracker.Core.Interfaces.Repositories
 {
     public interface IUserRepository
     {
-        Task AddAsync(User user);
-        Task<User> GetByEmailAsync(string email);
-        Task<bool> IsEmailUniqueAsync(string email);
+        Task AddAsync(User user, CancellationToken cancellationToken = default);
+        Task<User> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
+        Task<bool> IsEmailUniqueAsync(string email, CancellationToken cancellationToken = default);
     }
 }
