@@ -1,5 +1,5 @@
-﻿using FitnessTracker.API.DTOs.Requests.Workout;
-using FitnessTracker.API.DTOs.Responses.Workout;
+﻿using FitnessTracker.API.DTOs.Workout;
+using FitnessTracker.Application.DTOs;
 using FitnessTracker.Core.Entities;
 using FitnessTracker.Core.Entities.Enums;
 using FitnessTracker.IntegrationTests.Helpers;

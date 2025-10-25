@@ -1,13 +1,14 @@
 ﻿using FitnessTracker.Core.Entities.Enums;
+using Microsoft.AspNetCore.Http;
 
-namespace FitnessTracker.API.DTOs.Responses.Workout
+namespace FitnessTracker.Application.DTOs
 {
-    public record GetWorkoutDto(
+    public record AddWorkoutDto(
         string Title,
         WorkoutType Type,
         List<ExerciseDto> Exercises,
         TimeSpan Duration,
         int CaloriesBurned,
-        List<string> ProgressPhotos,
+        List<IFormFile> ProgressPhotos,
         DateTime WorkoutDate);
 }

@@ -1,18 +1,20 @@
 ﻿using FitnessTracker.Core.Exceptions;
 using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Shared.DTOs;
+using FitnessTracker.Shared.Helpers;
 using FitnessTracker.Shared.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.ComponentModel.DataAnnotations;
 
 namespace FitnessTracker.Infrastructure.Services
 {
     public class FileStorageService : IFileStorageService
     {
-        private const long MEGABYTE_SIZE = 1024 * 1024;
+        private const string DEFAULT_UPLOADS_DIRECTORY = "uploads";
+        private const string DEFAULT_USERS_DIRECTORY = "users";
+        private const string DEFAULT_WORKOUTS_DIRECTORY = "workouts";
 
         private readonly FileStorageSettings _fileStorageSettings;
         private readonly ILogger<FileStorageService> _logger;
@@ -26,7 +28,7 @@ namespace FitnessTracker.Infrastructure.Services
             _logger = logger;
 
             _fileStorageSettings.UploadPath = string.IsNullOrEmpty(_fileStorageSettings.UploadPath)
-                ? Path.Combine(environment.WebRootPath, "uploads", "users")
+                ? Path.Combine(environment.WebRootPath, DEFAULT_UPLOADS_DIRECTORY, DEFAULT_USERS_DIRECTORY)
                 : _fileStorageSettings.UploadPath;
 
             Directory.CreateDirectory(_fileStorageSettings.UploadPath);
@@ -41,7 +43,7 @@ namespace FitnessTracker.Infrastructure.Services
             }
 
             var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
-            var fullPath = Path.Combine(userDirectory, "workouts", fileName);
+            var fullPath = Path.Combine(userDirectory, DEFAULT_WORKOUTS_DIRECTORY, fileName);
 
             if (!fullPath.StartsWith(Path.GetFullPath(userDirectory)))
             {
@@ -79,8 +81,14 @@ namespace FitnessTracker.Infrastructure.Services
                         throw new InvalidPhotoUrlException();
                     }
 
+                    var fileExt = Path.GetExtension(fileName);
+                    if (!AppConstants.AllowedContentExtensionsWithType.ContainsKey(fileExt))
+                    {
+                        throw new InvalidPhotoExtensionException(fileExt);
+                    }
+
                     var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
-                    var fullPath = Path.Combine(userDirectory, "workouts", fileName);
+                    var fullPath = Path.Combine(userDirectory, DEFAULT_WORKOUTS_DIRECTORY, fileName);
 
                     if (!fullPath.StartsWith(Path.GetFullPath(userDirectory)))
                     {
@@ -128,7 +136,7 @@ namespace FitnessTracker.Infrastructure.Services
                     }
 
                     var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
-                    var fullPath = Path.Combine(userDirectory, "workouts", fileName);
+                    var fullPath = Path.Combine(userDirectory, DEFAULT_WORKOUTS_DIRECTORY, fileName);
 
                     if (!fullPath.StartsWith(Path.GetFullPath(userDirectory)))
                     {
@@ -160,12 +168,12 @@ namespace FitnessTracker.Infrastructure.Services
         {
             if (string.IsNullOrWhiteSpace(userId))
             {
-                throw new Core.Exceptions.ValidationException("User ID is required");
+                throw new ValidationException("User ID is required");
             }
 
             if (photos == null)
             {
-                throw new Core.Exceptions.ValidationException("Photos collection cannot be null");
+                throw new ValidationException("Photos collection cannot be null");
             }
 
             CreateWorkoutDirectory(userId);
@@ -183,7 +191,7 @@ namespace FitnessTracker.Infrastructure.Services
                 ValidateFile(photo);
 
                 var fileName = GenerateFileName(photo.FileName);
-                var relativePath = Path.Combine("users", userId, "workouts", fileName);
+                var relativePath = Path.Combine(DEFAULT_USERS_DIRECTORY, userId, DEFAULT_WORKOUTS_DIRECTORY, fileName);
                 var fileUrl = GenerateFileUrl(relativePath);
 
                 savedUrls.Add(new FileWithUrlDto(fileUrl, photo));
@@ -191,7 +199,7 @@ namespace FitnessTracker.Infrastructure.Services
 
             if (savedUrls.Count == 0)
             {
-                throw new Core.Exceptions.ValidationException("No valid photos found to upload");
+                throw new ValidationException("No valid photos found to upload");
             }
 
             return savedUrls;
@@ -201,7 +209,7 @@ namespace FitnessTracker.Infrastructure.Services
         {
             try
             {
-                var path = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts");
+                var path = Path.Combine(_fileStorageSettings.UploadPath, userId, DEFAULT_WORKOUTS_DIRECTORY);
 
                 if (!Directory.Exists(path))
                 {
@@ -220,19 +228,19 @@ namespace FitnessTracker.Infrastructure.Services
         {
             if (file.Length == 0)
             {
-                throw new Core.Exceptions.ValidationException($"File {file.FileName} is empty");
+                throw new ValidationException($"File {file.FileName} is empty");
             }
 
             if (file.Length > _fileStorageSettings.MaxFileSize)
             {
-                var maxSizeMb = _fileStorageSettings.MaxFileSize / MEGABYTE_SIZE;
-                throw new Core.Exceptions.ValidationException($"File {file.FileName} exceeds maximum size of {maxSizeMb}MB");
+                var maxSizeMb = _fileStorageSettings.MaxFileSize / AppConstants.MEGABYTE_SIZE;
+                throw new ValidationException($"File {file.FileName} exceeds maximum size of {maxSizeMb}MB");
             }
 
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (!_fileStorageSettings.AllowedExtensions.Contains(extension))
             {
-                throw new Core.Exceptions.ValidationException(
+                throw new ValidationException(
                     $"File {file.FileName} has invalid extension. Allowed: {string.Join(", ", _fileStorageSettings.AllowedExtensions)}");
             }
         }

@@ -1,6 +1,6 @@
-﻿using FitnessTracker.API.DTOs;
-using FitnessTracker.API.DTOs.Requests.Workout;
+﻿using FitnessTracker.Application.DTOs;
 using System.Text.Json;
+using FitnessTracker.API.DTOs.Workout;
 
 namespace FitnessTracker.API.Extensions
 {

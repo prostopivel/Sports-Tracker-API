@@ -1,4 +1,4 @@
-﻿using FitnessTracker.API.DTOs;
+﻿using FitnessTracker.Application.DTOs;
 using FitnessTracker.Core.Entities;
 using FitnessTracker.Core.Entities.Enums;
 using FitnessTracker.IntegrationTests.Helpers;

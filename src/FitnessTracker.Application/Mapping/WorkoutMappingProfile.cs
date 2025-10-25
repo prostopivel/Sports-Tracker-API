@@ -1,10 +1,8 @@
 ﻿using AutoMapper;
-using FitnessTracker.API.DTOs;
-using FitnessTracker.API.DTOs.Requests.Workout;
-using FitnessTracker.API.DTOs.Responses.Workout;
+using FitnessTracker.Application.DTOs;
 using FitnessTracker.Core.Entities;
 
-namespace FitnessTracker.API.Mapping
+namespace FitnessTracker.Application.Mapping
 {
     public class WorkoutMappingProfile : Profile
     {

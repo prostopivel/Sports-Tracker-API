@@ -1,4 +1,4 @@
-﻿namespace FitnessTracker.API.DTOs.Requests.Auth
+﻿namespace FitnessTracker.API.DTOs.Auth
 {
     public record RegisterRequestDto(
         string Username,

@@ -4,7 +4,6 @@ using FitnessTracker.Core.Interfaces.Repositories;
 using FitnessTracker.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System.ComponentModel.DataAnnotations;
 
 namespace FitnessTracker.Infrastructure.Repositories
 {
@@ -13,7 +12,8 @@ namespace FitnessTracker.Infrastructure.Repositories
         private readonly ApplicationDbContext _context;
         private readonly ILogger<WorkoutRepository> _logger;
 
-        public WorkoutRepository(ApplicationDbContext context, ILogger<WorkoutRepository> logger)
+        public WorkoutRepository(ApplicationDbContext context,
+            ILogger<WorkoutRepository> logger)
         {
             _context = context;
             _logger = logger;
@@ -23,11 +23,6 @@ namespace FitnessTracker.Infrastructure.Repositories
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(userId))
-                {
-                    throw new Core.Exceptions.ValidationException("User ID is required");
-                }
-
                 var workouts = await _context.Workouts
                     .Where(w => w.UserId == userId)
                     .AsNoTracking()
@@ -47,11 +42,6 @@ namespace FitnessTracker.Infrastructure.Repositories
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(id))
-                {
-                    throw new Core.Exceptions.ValidationException("Workout ID is required");
-                }
-
                 var workout = await _context.Workouts
                     .AsNoTracking()
                     .FirstOrDefaultAsync(w => w.Id == id);
@@ -70,16 +60,6 @@ namespace FitnessTracker.Infrastructure.Repositories
         {
             try
             {
-                if (workout == null)
-                {
-                    throw new Core.Exceptions.ValidationException("Workout cannot be null");
-                }
-
-                if (string.IsNullOrWhiteSpace(workout.Id))
-                {
-                    throw new Core.Exceptions.ValidationException("Workout ID is required");
-                }
-
                 if (await ExistsAsync(workout.Id))
                 {
                     throw new ConflictException($"Workout with ID '{workout.Id}' already exists");
@@ -88,7 +68,6 @@ namespace FitnessTracker.Infrastructure.Repositories
                 await _context.Workouts.AddAsync(workout);
                 await _context.SaveChangesAsync();
 
-                _logger.LogInformation("Workout {WorkoutId} added successfully", workout.Id);
                 return workout;
             }
             catch (DbUpdateException ex)
@@ -107,31 +86,15 @@ namespace FitnessTracker.Infrastructure.Repositories
         {
             try
             {
-                if (workout == null)
-                {
-                    throw new Core.Exceptions.ValidationException("Workout cannot be null");
-                }
-
-                if (string.IsNullOrWhiteSpace(workout.Id))
-                {
-                    throw new Core.Exceptions.ValidationException("Workout ID is required");
-                }
-
                 var existingWorkout = await _context.Workouts
-                    .FirstOrDefaultAsync(w => w.Id == workout.Id);
+                    .FirstOrDefaultAsync(w => w.Id == workout.Id)
+                    ?? throw new NotFoundException("Workout", workout.Id);
 
-                if (existingWorkout == null)
-                {
-                    throw new NotFoundException("Workout", workout.Id);
-                }
-
-                // Temporarily: updating photos in the Workout is not possible
                 workout.ProgressPhotos = existingWorkout.ProgressPhotos;
 
                 _context.Entry(existingWorkout).CurrentValues.SetValues(workout);
                 await _context.SaveChangesAsync();
 
-                _logger.LogInformation("Workout {WorkoutId} updated successfully", workout.Id);
                 return existingWorkout;
             }
             catch (DbUpdateException ex)
@@ -150,21 +113,11 @@ namespace FitnessTracker.Infrastructure.Repositories
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(id))
-                {
-                    throw new Core.Exceptions.ValidationException("Workout ID is required");
-                }
-
-                var entity = await _context.Workouts.FindAsync(id);
-                if (entity == null)
-                {
-                    throw new NotFoundException("Workout", id);
-                }
+                var entity = await _context.Workouts.FindAsync(id)
+                    ?? throw new NotFoundException("Workout", id);
 
                 _context.Workouts.Remove(entity);
                 await _context.SaveChangesAsync();
-
-                _logger.LogInformation("Workout {WorkoutId} deleted successfully", id);
             }
             catch (DbUpdateException ex)
             {
@@ -180,11 +133,6 @@ namespace FitnessTracker.Infrastructure.Repositories
 
         private async Task<bool> ExistsAsync(string id)
         {
-            if (string.IsNullOrWhiteSpace(id))
-            {
-                return false;
-            }
-
             return await _context.Workouts
                 .AsNoTracking()
                 .AnyAsync(w => w.Id == id);

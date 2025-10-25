@@ -7,7 +7,8 @@ namespace FitnessTracker.Infrastructure.Data.Converters
     {
         public JsonValueConverter() : base(
             v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null!),
-            v => JsonSerializer.Deserialize<T>(v, (JsonSerializerOptions)null!) ?? default!)
+            v => JsonSerializer.Deserialize<T>(v, (JsonSerializerOptions)null!)
+                ?? default!)
         {
         }
     }

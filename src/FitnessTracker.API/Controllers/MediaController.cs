@@ -1,4 +1,5 @@
 ﻿using FitnessTracker.Core.Interfaces.Services;
+using FitnessTracker.Shared.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,15 +34,7 @@ namespace FitnessTracker.API.Controllers
         private string GetContentType(string fileName)
         {
             var extension = Path.GetExtension(fileName).ToLowerInvariant();
-            return extension switch
-            {
-                ".jpg" or ".jpeg" => "image/jpeg",
-                ".png" => "image/png",
-                ".gif" => "image/gif",
-                ".bmp" => "image/bmp",
-                ".webp" => "image/webp",
-                _ => "application/octet-stream"
-            };
+            return AppConstants.AllowedContentExtensionsWithType[extension];
         }
 
         #endregion

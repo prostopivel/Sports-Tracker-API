@@ -2,12 +2,18 @@
 {
     public class DatabaseSettings
     {
-        public const string SectionName = "DatabaseSettings";
+        public const string SECTION_NAME = "DatabaseSettings";
 
-        public string ConnectionString { get; set; } = string.Empty;
-        public int CommandTimeout { get; set; } = 30;
-        public bool EnableRetryOnFailure { get; set; } = true;
-        public int MaxRetrySecondsDelay { get; set; } = 5;
-        public int MaxRetryCount { get; set; } = 1;
+        private const string DEFAULT_CONNECTION_STRING = "";
+        private const int DEFAULT_COMMAND_TIMEOUT = 30;
+        private const bool DEFAULT_ENABLE_RETRY_ON_FAILGURE = true;
+        private const int DEFAULT_MAX_RETRY_SECONDS_DELAY = 5;
+        private const int DEFAULT_MAX_RETRY_COUNT = 1;
+
+        public string ConnectionString { get; set; } = DEFAULT_CONNECTION_STRING;
+        public int CommandTimeout { get; set; } = DEFAULT_COMMAND_TIMEOUT;
+        public bool EnableRetryOnFailure { get; set; } = DEFAULT_ENABLE_RETRY_ON_FAILGURE;
+        public int MaxRetrySecondsDelay { get; set; } = DEFAULT_MAX_RETRY_SECONDS_DELAY;
+        public int MaxRetryCount { get; set; } = DEFAULT_MAX_RETRY_COUNT;
     }
 }

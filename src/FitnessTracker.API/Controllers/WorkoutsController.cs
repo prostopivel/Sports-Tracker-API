@@ -1,9 +1,7 @@
-﻿using AutoMapper;
-using FitnessTracker.API.DTOs.Requests.Workout;
-using FitnessTracker.API.DTOs.Responses.Workout;
+﻿using FitnessTracker.API.DTOs.Workout;
 using FitnessTracker.API.Extensions;
-using FitnessTracker.Core.Entities;
-using FitnessTracker.Core.Interfaces.Services;
+using FitnessTracker.Application.DTOs;
+using FitnessTracker.Application.Facades;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,21 +12,15 @@ namespace FitnessTracker.API.Controllers
     [Route("api/[controller]")]
     public class WorkoutsController : BaseApiController
     {
-        private readonly IWorkoutService _workoutService;
-        private readonly IFileStorageService _fileStorageService;
-        private readonly IMapper _mapper;
+        private readonly WorkoutsFacade _workoutsFacade;
         private readonly IValidator<AddWorkoutDto> _addWorkoutValidator;
         private readonly IValidator<UpdateWorkoutDto> _updateWorkoutValidator;
 
-        public WorkoutsController(IWorkoutService workoutService,
-            IFileStorageService fileStorageService,
-            IMapper mapper,
+        public WorkoutsController(WorkoutsFacade workoutsFacade,
             IValidator<AddWorkoutDto> addWorkoutValidator,
             IValidator<UpdateWorkoutDto> updateWorkoutValidator)
         {
-            _workoutService = workoutService;
-            _fileStorageService = fileStorageService;
-            _mapper = mapper;
+            _workoutsFacade = workoutsFacade;
             _addWorkoutValidator = addWorkoutValidator;
             _updateWorkoutValidator = updateWorkoutValidator;
         }
@@ -37,18 +29,18 @@ namespace FitnessTracker.API.Controllers
         [Authorize]
         public async Task<ActionResult<IEnumerable<GetWorkoutDto>>> GetUserWorkouts()
         {
-            var result = await _workoutService.GetUserWorkoutsAsync(CurrentUserId);
+            var result = await _workoutsFacade.GetUserWorkoutsAsync(CurrentUserId);
 
-            return Ok(_mapper.Map<IEnumerable<GetWorkoutDto>>(result));
+            return Ok(result);
         }
 
         [HttpGet("{workoutId}")]
         [Authorize]
         public async Task<ActionResult<GetWorkoutDto>> GetWorkout([FromRoute] string workoutId)
         {
-            var result = await _workoutService.GetForUserAsync(workoutId, CurrentUserId);
+            var result = await _workoutsFacade.GetForUserAsync(workoutId, CurrentUserId);
 
-            return Ok(_mapper.Map<GetWorkoutDto>(result));
+            return Ok(result);
         }
 
         [HttpPost]
@@ -59,16 +51,9 @@ namespace FitnessTracker.API.Controllers
 
             await _addWorkoutValidator.ValidateRequestAsync(addWorkoutDto);
 
-            var urls = await _fileStorageService.SaveWorkoutPhotosAsync(CurrentUserId, addWorkoutDto.ProgressPhotos);
+            var result = await _workoutsFacade.AddForUserAsync(addWorkoutDto, CurrentUserId);
 
-            var workout = _mapper.Map<Workout>(addWorkoutDto);
-            workout.UserId = CurrentUserId;
-            workout.ProgressPhotos = [.. urls];
-            workout.CreatedAt = DateTime.UtcNow;
-
-            var result = await _workoutService.AddForUserAsync(workout, CurrentUserId);
-
-            return Ok(_mapper.Map<GetWorkoutDto>(result));
+            return Ok(result);
         }
 
         [HttpPut]
@@ -77,22 +62,16 @@ namespace FitnessTracker.API.Controllers
         {
             await _updateWorkoutValidator.ValidateRequestAsync(request);
 
-            var workout = _mapper.Map<Workout>(request);
+            var result = await _workoutsFacade.UpdateForUserAsync(request, CurrentUserId);
 
-            var result = await _workoutService.UpdateForUserAsync(workout, CurrentUserId);
-
-            return Ok(_mapper.Map<GetWorkoutDto>(result));
+            return Ok(result);
         }
 
         [HttpDelete("{workoutId}")]
         [Authorize]
         public async Task<IActionResult> DeleteWorkout([FromRoute] string workoutId)
         {
-            var workout = await _workoutService.GetForUserAsync(workoutId, CurrentUserId);
-
-            _fileStorageService.DeleteWorkoutPhotos(workoutId, workout.ProgressPhotos);
-
-            await _workoutService.DeleteForUserAsync(workoutId, CurrentUserId);
+            await _workoutsFacade.DeleteForUserAsync(workoutId, CurrentUserId);
 
             return NoContent();
         }
