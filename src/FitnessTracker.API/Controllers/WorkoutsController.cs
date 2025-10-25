@@ -57,22 +57,14 @@ namespace FitnessTracker.API.Controllers
         {
             var addWorkoutDto = formRequest.ConvertToAddWorkoutDto();
 
-            var validationResult = await _addWorkoutValidator.ValidateAsync(addWorkoutDto);
-            if (!validationResult.IsValid)
-            {
-                var errors = validationResult.Errors.Select(e => new
-                {
-                    field = e.PropertyName,
-                    message = e.ErrorMessage
-                });
-                throw new Core.Exceptions.ValidationException("Validation failed", errors);
-            }
+            await _addWorkoutValidator.ValidateRequestAsync(addWorkoutDto);
 
             var urls = await _fileStorageService.SaveWorkoutPhotosAsync(CurrentUserId, addWorkoutDto.ProgressPhotos);
 
             var workout = _mapper.Map<Workout>(addWorkoutDto);
             workout.UserId = CurrentUserId;
             workout.ProgressPhotos = [.. urls];
+            workout.CreatedAt = DateTime.UtcNow;
 
             var result = await _workoutService.AddForUserAsync(workout, CurrentUserId);
 
@@ -83,16 +75,7 @@ namespace FitnessTracker.API.Controllers
         [Authorize]
         public async Task<ActionResult<GetWorkoutDto>> UpdateWorkout([FromBody] UpdateWorkoutDto request)
         {
-            var validationResult = await _updateWorkoutValidator.ValidateAsync(request);
-            if (!validationResult.IsValid)
-            {
-                var errors = validationResult.Errors.Select(e => new
-                {
-                    field = e.PropertyName,
-                    message = e.ErrorMessage
-                });
-                throw new Core.Exceptions.ValidationException("Validation failed", errors);
-            }
+            await _updateWorkoutValidator.ValidateRequestAsync(request);
 
             var workout = _mapper.Map<Workout>(request);
 
