@@ -1,6 +1,6 @@
 ﻿using FitnessTracker.Core.Entities.Enums;
 
-namespace FitnessTracker.API.DTOs.Requests.Workout
+namespace FitnessTracker.Application.DTOs
 {
     public record UpdateWorkoutDto(
         string Id,

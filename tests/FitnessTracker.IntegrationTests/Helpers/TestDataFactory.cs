@@ -1,5 +1,4 @@
-﻿using FitnessTracker.API.DTOs.Requests.Workout;
-using FitnessTracker.Core.Entities;
+﻿using FitnessTracker.Core.Entities;
 using FitnessTracker.IntegrationTests.Utilities;
 
 namespace FitnessTracker.IntegrationTests.Helpers

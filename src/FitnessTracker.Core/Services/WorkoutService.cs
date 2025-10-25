@@ -14,14 +14,17 @@ namespace FitnessTracker.Core.Services
             _workoutRepository = workoutRepository;
         }
 
-        public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId)
+        public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId,
+            CancellationToken cancellationToken = default)
         {
-            return await _workoutRepository.GetUserWorkoutsAsync(userId);
+            return await _workoutRepository.GetUserWorkoutsAsync(userId, cancellationToken);
         }
 
-        public async Task<Workout> GetForUserAsync(string workoutId, string userId)
+        public async Task<Workout> GetForUserAsync(string workoutId,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
-            var workout = await _workoutRepository.GetAsync(workoutId);
+            var workout = await _workoutRepository.GetAsync(workoutId, cancellationToken);
 
             if (workout.UserId != userId)
             {
@@ -31,36 +34,42 @@ namespace FitnessTracker.Core.Services
             return workout;
         }
 
-        public async Task<Workout> AddForUserAsync(Workout workout, string userId)
+        public async Task<Workout> AddForUserAsync(Workout workout,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
             if (workout.UserId != userId)
             {
                 throw new AccessDeniedException("Access to workout denied");
             }
 
-            return await _workoutRepository.AddAsync(workout);
+            return await _workoutRepository.AddAsync(workout, cancellationToken);
         }
 
-        public async Task<Workout> UpdateForUserAsync(Workout workout, string userId)
+        public async Task<Workout> UpdateForUserAsync(Workout workout,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
             if (workout.UserId != userId)
             {
                 throw new AccessDeniedException("Access to workout denied");
             }
 
-            return await _workoutRepository.UpdateAsync(workout);
+            return await _workoutRepository.UpdateAsync(workout, cancellationToken);
         }
 
-        public async Task DeleteForUserAsync(string workoutId, string userId)
+        public async Task DeleteForUserAsync(string workoutId,
+            string userId,
+            CancellationToken cancellationToken = default)
         {
-            var workout = await _workoutRepository.GetAsync(workoutId);
+            var workout = await _workoutRepository.GetAsync(workoutId, cancellationToken);
 
             if (workout.UserId != userId)
             {
                 throw new AccessDeniedException("Access to workout denied");
             }
 
-            await _workoutRepository.DeleteAsync(workoutId);
+            await _workoutRepository.DeleteAsync(workoutId, cancellationToken);
         }
     }
 }

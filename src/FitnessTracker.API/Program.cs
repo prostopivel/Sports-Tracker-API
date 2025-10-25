@@ -1,5 +1,5 @@
 using FitnessTracker.API.Extensions;
-using FitnessTracker.Core.Extensions;
+using FitnessTracker.Application.Facades;
 using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Core.Services;
 using FitnessTracker.Infrastructure.Extensions;
@@ -27,18 +27,21 @@ namespace FitnessTracker.API
             builder.Services.AddSwaggerServices();
 
             builder.Services.Configure<DatabaseSettings>(
-                builder.Configuration.GetSection(DatabaseSettings.SectionName));
+                builder.Configuration.GetSection(DatabaseSettings.SECTION_NAME));
             builder.Services.Configure<JwtSettings>(
-                builder.Configuration.GetSection(JwtSettings.SectionName));
+                builder.Configuration.GetSection(JwtSettings.SECTION_NAME));
             builder.Services.Configure<FileStorageSettings>(
-                builder.Configuration.GetSection(FileStorageSettings.SectionName));
+                builder.Configuration.GetSection(FileStorageSettings.SECTION_NAME));
 
             builder.Services.AddDatabaseServices(builder.Configuration);
+
             builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
             builder.Services.AddJwtServices(builder.Configuration);
             builder.Services.AddScoped<IAuthService, AuthService>();
+
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
             builder.Services.AddScoped<IWorkoutService, WorkoutService>();
+            builder.Services.AddScoped<WorkoutsFacade>();
 
             builder.Services.AddCors(options =>
             {

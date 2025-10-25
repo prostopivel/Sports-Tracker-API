@@ -1,4 +1,4 @@
-﻿using FitnessTracker.API.DTOs.Requests.Auth;
+﻿using FitnessTracker.API.DTOs.Auth;
 using FluentValidation;
 
 namespace FitnessTracker.API.Validators.Auth

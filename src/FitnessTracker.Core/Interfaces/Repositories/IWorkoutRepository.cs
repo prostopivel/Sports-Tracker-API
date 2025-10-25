@@ -4,10 +4,10 @@ namespace FitnessTracker.Core.Interfaces.Repositories
 {
     public interface IWorkoutRepository
     {
-        Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId);
-        Task<Workout> GetAsync(string id);
-        Task<Workout> AddAsync(Workout workout);
-        Task<Workout> UpdateAsync(Workout workout);
-        Task DeleteAsync(string id);
+        Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId, CancellationToken cancellationToken = default);
+        Task<Workout> GetAsync(string id, CancellationToken cancellationToken = default);
+        Task<Workout> AddAsync(Workout workout, CancellationToken cancellationToken = default);
+        Task<Workout> UpdateAsync(Workout workout, CancellationToken cancellationToken = default);
+        Task DeleteAsync(string id, CancellationToken cancellationToken = default);
     }
 }
