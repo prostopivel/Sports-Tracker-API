@@ -76,6 +76,11 @@ namespace FitnessTracker.Infrastructure.Services
             {
                 foreach (var photo in workoutUrls)
                 {
+                    if (photo.File.Length == 0)
+                    {
+                        throw new InvalidPhotoUrlException();
+                    }
+
                     var fileName = ExtractFileNameFromUrl(photo.Url);
                     if (string.IsNullOrEmpty(fileName))
                     {
@@ -111,7 +116,7 @@ namespace FitnessTracker.Infrastructure.Services
 
                 return savedUrls;
             }
-            catch (Exception) when (savedFiles.Count != 0)
+            catch (Exception)
             {
                 RollbackSavedFiles(savedFiles);
                 throw;
@@ -218,6 +223,10 @@ namespace FitnessTracker.Infrastructure.Services
                     _logger.LogInformation("Created workout directory for user {UserId}", userId);
                 }
             }
+            catch (AppException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create directory for user {UserId}", userId);
@@ -260,6 +269,10 @@ namespace FitnessTracker.Infrastructure.Services
                         _logger.LogInformation("Rolled back file: {FilePath}", filePath);
                     }
                 }
+                catch (AppException)
+                {
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Failed to delete file during rollback: {FilePath}", filePath);
@@ -290,6 +303,10 @@ namespace FitnessTracker.Infrastructure.Services
             {
                 var uri = new Uri(photoUrl);
                 return Path.GetFileName(uri.AbsolutePath);
+            }
+            catch (AppException)
+            {
+                throw;
             }
             catch (UriFormatException)
             {

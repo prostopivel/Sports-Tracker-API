@@ -2,7 +2,6 @@
 
 namespace FitnessTracker.Application.DTOs
 {
-
     public record GetWorkoutDto(
         string Title,
         WorkoutType Type,

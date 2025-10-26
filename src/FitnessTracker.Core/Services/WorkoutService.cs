@@ -2,6 +2,7 @@
 using FitnessTracker.Core.Exceptions;
 using FitnessTracker.Core.Interfaces.Repositories;
 using FitnessTracker.Core.Interfaces.Services;
+using System.Linq.Expressions;
 
 namespace FitnessTracker.Core.Services
 {
@@ -15,9 +16,18 @@ namespace FitnessTracker.Core.Services
         }
 
         public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId,
+            int pageNumber = 1,
+            int pageSize = 10,
+            Expression<Func<Workout, bool>>? filtration = null,
+            Expression<Func<Workout, object>>? sortingBy = null,
             CancellationToken cancellationToken = default)
         {
-            return await _workoutRepository.GetUserWorkoutsAsync(userId, cancellationToken);
+            return await _workoutRepository.GetUserWorkoutsAsync(userId,
+                pageNumber,
+                pageSize,
+                filtration,
+                sortingBy,
+                cancellationToken);
         }
 
         public async Task<Workout> GetForUserAsync(string workoutId,

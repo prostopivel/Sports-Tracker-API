@@ -4,6 +4,8 @@ using FitnessTracker.Core.Interfaces.Repositories;
 using FitnessTracker.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Linq.Expressions;
 
 namespace FitnessTracker.Infrastructure.Repositories
 {
@@ -20,19 +22,33 @@ namespace FitnessTracker.Infrastructure.Repositories
         }
 
         public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId,
+            int pageNumber = 1,
+            int pageSize = 10,
+            Expression<Func<Workout, bool>>? filtration = null,
+            Expression<Func<Workout, object>>? sortingBy = null,
             CancellationToken cancellationToken = default)
         {
+            filtration ??= w => true;
+            sortingBy ??= w => w.WorkoutDate;
+
             try
             {
                 var workouts = await _context.Workouts
                     .Where(w => w.UserId == userId)
+                    .Where(filtration)
                     .AsNoTracking()
-                    .OrderByDescending(w => w.WorkoutDate)
+                    .OrderByDescending(sortingBy)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
                     .ToListAsync(cancellationToken);
 
                 return workouts;
             }
-            catch (Exception ex) when (ex is not AppException)
+            catch (AppException)
+            {
+                throw;
+            }
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get workouts for user {UserId}", userId);
                 throw new DataAccessException($"Failed to get user workouts: {ex.Message}");
@@ -51,7 +67,11 @@ namespace FitnessTracker.Infrastructure.Repositories
                 return workout
                     ?? throw new NotFoundException("Workout", id);
             }
-            catch (Exception ex) when (ex is not AppException)
+            catch (AppException)
+            {
+                throw;
+            }
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get workout {WorkoutId}", id);
                 throw new DataAccessException($"Failed to get workout: {ex.Message}");
@@ -73,12 +93,16 @@ namespace FitnessTracker.Infrastructure.Repositories
 
                 return workout;
             }
+            catch (AppException)
+            {
+                throw;
+            }
             catch (DbUpdateException ex)
             {
                 _logger.LogError(ex, "Database update error while adding workout {WorkoutId}", workout?.Id);
                 throw new DataAccessException($"Failed to add workout to database: {ex.InnerException?.Message ?? ex.Message}");
             }
-            catch (Exception ex) when (ex is not AppException)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to add workout {WorkoutId}", workout?.Id);
                 throw new DataAccessException($"Failed to add workout: {ex.Message}");
@@ -101,12 +125,16 @@ namespace FitnessTracker.Infrastructure.Repositories
 
                 return existingWorkout;
             }
+            catch (AppException)
+            {
+                throw;
+            }
             catch (DbUpdateException ex)
             {
                 _logger.LogError(ex, "Database update error while updating workout {WorkoutId}", workout?.Id);
                 throw new DataAccessException($"Failed to update workout in database: {ex.InnerException?.Message ?? ex.Message}");
             }
-            catch (Exception ex) when (ex is not AppException)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update workout {WorkoutId}", workout?.Id);
                 throw new DataAccessException($"Failed to update workout: {ex.Message}");
@@ -124,12 +152,16 @@ namespace FitnessTracker.Infrastructure.Repositories
                 _context.Workouts.Remove(entity);
                 await _context.SaveChangesAsync(cancellationToken);
             }
+            catch (AppException)
+            {
+                throw;
+            }
             catch (DbUpdateException ex)
             {
                 _logger.LogError(ex, "Database update error while deleting workout {WorkoutId}", id);
                 throw new DataAccessException($"Failed to delete workout from database: {ex.InnerException?.Message ?? ex.Message}");
             }
-            catch (Exception ex) when (ex is not AppException)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to delete workout {WorkoutId}", id);
                 throw new DataAccessException($"Failed to delete workout: {ex.Message}");

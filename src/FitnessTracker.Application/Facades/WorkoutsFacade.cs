@@ -9,21 +9,33 @@ namespace FitnessTracker.Application.Facades
     {
         private readonly IFileStorageService _fileStorageService;
         private readonly IWorkoutService _workoutService;
+        private readonly IAdvancedOperationsService _advancedOperationsService;
         private readonly IMapper _mapper;
 
         public WorkoutsFacade(IFileStorageService fileStorageService,
             IWorkoutService workoutService,
+            IAdvancedOperationsService advancedOperationsService,
             IMapper mapper)
         {
             _fileStorageService = fileStorageService;
             _workoutService = workoutService;
+            _advancedOperationsService = advancedOperationsService;
             _mapper = mapper;
         }
 
         public async Task<IEnumerable<GetWorkoutDto>> GetUserWorkoutsAsync(string userId,
+            AdvancedGetWorkoutDto? getWorkoutDto,
             CancellationToken cancellationToken = default)
         {
-            var result = await _workoutService.GetUserWorkoutsAsync(userId, cancellationToken);
+            var filtration = _advancedOperationsService.GetFiltersExpression(getWorkoutDto?.Filters);
+            var sortingBy = _advancedOperationsService.GetSortingExpression(getWorkoutDto?.SortingType);
+
+            var result = await _workoutService.GetUserWorkoutsAsync(userId,
+                getWorkoutDto?.PageNumber ?? 1,
+                getWorkoutDto?.PageSize ?? int.MaxValue,
+                filtration,
+                sortingBy,
+                cancellationToken);
 
             return _mapper.Map<IEnumerable<GetWorkoutDto>>(result);
         }

@@ -28,9 +28,12 @@ namespace FitnessTracker.API.Controllers
         [HttpGet]
         [Authorize]
         public async Task<ActionResult<IEnumerable<GetWorkoutDto>>> GetUserWorkouts(
-            CancellationToken cancellationToken)
+            [FromQuery] AdvancedGetWorkoutDto? getWorkoutDto,
+            CancellationToken cancellationToken = default)
         {
-            var result = await _workoutsFacade.GetUserWorkoutsAsync(CurrentUserId, cancellationToken);
+            var result = await _workoutsFacade.GetUserWorkoutsAsync(CurrentUserId,
+                getWorkoutDto,
+                cancellationToken);
 
             return Ok(result);
         }

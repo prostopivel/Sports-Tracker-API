@@ -29,9 +29,13 @@ namespace FitnessTracker.Infrastructure.Repositories
                     .FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
 
                 return user
-                    ?? throw new NotFoundException("User", email);
+                    ?? throw new UnauthorizedException($"User with email '{email}' not found");
             }
-            catch (Exception ex) when (ex is not AppException)
+            catch (AppException)
+            {
+                throw;
+            }
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get user {Email}", email);
                 throw new DataAccessException($"Failed to get user: {ex.Message}");
@@ -46,12 +50,16 @@ namespace FitnessTracker.Infrastructure.Repositories
                 await _context.Users.AddAsync(user, cancellationToken);
                 await _context.SaveChangesAsync(cancellationToken);
             }
+            catch (AppException)
+            {
+                throw;
+            }
             catch (DbUpdateException ex)
             {
                 _logger.LogError(ex, "Database update error while adding user {UserId}", user?.Id);
                 throw new DataAccessException($"Failed to add user to database: {ex.InnerException?.Message ?? ex.Message}");
             }
-            catch (Exception ex) when (ex is not AppException)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to add user {UserId}", user?.Id);
                 throw new DataAccessException($"Failed to add user: {ex.Message}");
