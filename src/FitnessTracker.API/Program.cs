@@ -40,6 +40,7 @@ namespace FitnessTracker.API
             builder.Services.AddScoped<IAuthService, AuthService>();
 
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+            builder.Services.AddScoped<IAdvancedOperationsService, AdvancedOperationsService>();
             builder.Services.AddScoped<IWorkoutService, WorkoutService>();
             builder.Services.AddScoped<WorkoutsFacade>();
 

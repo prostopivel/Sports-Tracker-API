@@ -4,6 +4,8 @@ using FitnessTracker.Core.Interfaces.Repositories;
 using FitnessTracker.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Linq.Expressions;
 
 namespace FitnessTracker.Infrastructure.Repositories
 {
@@ -20,14 +22,24 @@ namespace FitnessTracker.Infrastructure.Repositories
         }
 
         public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId,
+            int pageNumber = 1,
+            int pageSize = 10,
+            Expression<Func<Workout, bool>>? filtration = null,
+            Expression<Func<Workout, object>>? sortingBy = null,
             CancellationToken cancellationToken = default)
         {
+            filtration ??= w => true;
+            sortingBy ??= w => w.WorkoutDate;
+
             try
             {
                 var workouts = await _context.Workouts
                     .Where(w => w.UserId == userId)
+                    .Where(filtration)
                     .AsNoTracking()
-                    .OrderByDescending(w => w.WorkoutDate)
+                    .OrderByDescending(sortingBy)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
                     .ToListAsync(cancellationToken);
 
                 return workouts;
