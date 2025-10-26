@@ -1,6 +1,13 @@
 # Fitness Tracker API
 
-## To build Docker container, run setup-and-run.sh
+## Инструкция по запуску
+
+1. Скопировать ветку <code>main</code> на локальный компьютер.
+2. Запустить клиент Docker.
+3. Запустить файл setup-and-run.sh в корне проекта, дождаться завершения и запуска контейнера.
+4. Открыть корень проекта с помощью консоли и создать миграции командой <code>dotnet ef migrations add "Initial Create"</code>.
+5. Применить миграции командой <code>dotnet ef database update</code>.
+6. PgAdmin и API можно запустить по ссылкам в клиенте Docker.
 
 ## Описание
 

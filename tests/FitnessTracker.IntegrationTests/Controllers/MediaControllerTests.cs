@@ -27,7 +27,7 @@ namespace FitnessTracker.IntegrationTests.Controllers
         public async Task GetPhoto_WithEmptyPhotoUrl_ReturnsNotFound()
         {
             // Arrange
-            await RegisterAndLoginAsync();
+            await RegisterAndLoginAsync(Guid.NewGuid().ToString());
 
             // Act
             var response = await Client.GetAsync("/api/media/photos?photoUrl=hh");
@@ -40,7 +40,7 @@ namespace FitnessTracker.IntegrationTests.Controllers
         public async Task GetPhoto_WithoutPhotoUrl_ReturnsBadRequest()
         {
             // Arrange
-            await RegisterAndLoginAsync();
+            await RegisterAndLoginAsync(Guid.NewGuid().ToString());
 
             // Act
             var response = await Client.GetAsync("/api/media/photos");

@@ -1,14 +1,18 @@
 ﻿using FitnessTracker.Core.Entities;
-using FitnessTracker.Shared.DTOs;
+using System.Linq.Expressions;
 
 namespace FitnessTracker.Core.Interfaces.Services
 {
     public interface IWorkoutService
     {
-        Task<Result<IEnumerable<Workout>>> GetUserWorkoutsAsync(string userId);
-        Task<Result<Workout>> GetForUserAsync(string workoutId, string userId);
-        Task<Result<Workout>> AddForUserAsync(Workout workout, string userId);
-        Task<Result<Workout>> UpdateForUserAsync(Workout workout, string userId);
-        Task<Result<bool>> DeleteForUserAsync(string workoutId, string userId);
+        Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId,
+            int pageNumber = 1, int pageSize = 10,
+            Expression<Func<Workout, bool>>? filtration = null,
+            Expression<Func<Workout, object>>? sortingBy = null,
+            CancellationToken cancellationToken = default);
+        Task<Workout> GetForUserAsync(string workoutId, string userId, CancellationToken cancellationToken = default);
+        Task<Workout> AddForUserAsync(Workout workout, string userId, CancellationToken cancellationToken = default);
+        Task<Workout> UpdateForUserAsync(Workout workout, string userId, CancellationToken cancellationToken = default);
+        Task DeleteForUserAsync(string workoutId, string userId, CancellationToken cancellationToken = default);
     }
 }

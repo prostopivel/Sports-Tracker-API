@@ -2,13 +2,14 @@
 
 namespace FitnessTracker.IntegrationTests.Helpers
 {
-    public static class TestFileHelper
+    internal static class TestFileHelper
     {
         public static IFormFile CreateTestImageFile(string fileName = "test-photo.jpg")
         {
             var fileBytes = CreateTestJpegBytes();
 
             var stream = new MemoryStream(fileBytes);
+
             var formFile = new FormFile(
                 baseStream: stream,
                 baseStreamOffset: 0,
@@ -21,6 +22,16 @@ namespace FitnessTracker.IntegrationTests.Helpers
             };
 
             return formFile;
+        }
+
+        public static List<IFormFile> CreateTestImageFiles(int count = 1)
+        {
+            var files = new List<IFormFile>();
+            for (int i = 0; i < count; i++)
+            {
+                files.Add(CreateTestImageFile($"test-photo-{i + 1}.jpg"));
+            }
+            return files;
         }
 
         private static byte[] CreateTestJpegBytes()
@@ -47,18 +58,8 @@ namespace FitnessTracker.IntegrationTests.Helpers
                 0xB3, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xC9,
                 0xCA, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9, 0xDA, 0xE1, 0xE2, 0xE3, 0xE4, 0xE5, 0xE6,
                 0xE7, 0xE8, 0xE9, 0xEA, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0xFA, 0xFF, 0xDA,
-                0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00
+                0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00, 0xFF, 0xD9
             ];
-        }
-
-        public static List<IFormFile> CreateTestImageFiles(int count = 1)
-        {
-            var files = new List<IFormFile>();
-            for (int i = 0; i < count; i++)
-            {
-                files.Add(CreateTestImageFile($"test-photo-{i + 1}.jpg"));
-            }
-            return files;
         }
     }
 }

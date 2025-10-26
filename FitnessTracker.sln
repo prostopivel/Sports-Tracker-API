@@ -37,6 +37,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "init", "init", "{3C7A0892-E
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.IntegrationTests", "tests\FitnessTracker.IntegrationTests\FitnessTracker.IntegrationTests.csproj", "{17CAE1CC-6D03-F302-808D-3E5F6826750A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.Application", "src\FitnessTracker.Application\FitnessTracker.Application.csproj", "{FB070D64-BBA6-4DAA-8D9D-4F868D105F01}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -63,6 +65,10 @@ Global
 		{17CAE1CC-6D03-F302-808D-3E5F6826750A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{17CAE1CC-6D03-F302-808D-3E5F6826750A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{17CAE1CC-6D03-F302-808D-3E5F6826750A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB070D64-BBA6-4DAA-8D9D-4F868D105F01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB070D64-BBA6-4DAA-8D9D-4F868D105F01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB070D64-BBA6-4DAA-8D9D-4F868D105F01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB070D64-BBA6-4DAA-8D9D-4F868D105F01}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -75,6 +81,7 @@ Global
 		{447B2569-657D-4B50-BB80-6283A3E7F058} = {754FC069-D67B-A9D7-50A1-8D1CA196D8F1}
 		{3C7A0892-E096-40EC-B93A-4CDC78C62807} = {447B2569-657D-4B50-BB80-6283A3E7F058}
 		{17CAE1CC-6D03-F302-808D-3E5F6826750A} = {36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}
+		{FB070D64-BBA6-4DAA-8D9D-4F868D105F01} = {8C0D4738-3025-420F-9E84-C1464EB4827B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {14FC107F-19F8-4847-97BE-FE241BE182CB}

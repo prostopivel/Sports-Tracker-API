@@ -8,22 +8,26 @@ namespace FitnessTracker.Infrastructure.Data.Configurations
 {
     internal class WorkoutConfiguration : IEntityTypeConfiguration<Workout>
     {
+        private const int MAX_ID_LENGTH = 36;
+        private const int MAX_USER_ID_LENGTH = 36;
+        private const int MAX_TITLE_LENGTH = 200;
+
         public void Configure(EntityTypeBuilder<Workout> builder)
         {
             builder.HasKey(w => w.Id);
 
             builder.Property(w => w.Id)
                 .IsRequired()
-                .HasMaxLength(36)
+                .HasMaxLength(MAX_ID_LENGTH)
                 .ValueGeneratedOnAdd();
 
             builder.Property(w => w.UserId)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(MAX_USER_ID_LENGTH);
 
             builder.Property(w => w.Title)
                 .IsRequired()
-                .HasMaxLength(200);
+                .HasMaxLength(MAX_TITLE_LENGTH);
 
             builder.Property(w => w.Type)
                 .HasConversion<string>()

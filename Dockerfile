@@ -2,6 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 COPY ["src/FitnessTracker.API/FitnessTracker.API.csproj", "src/FitnessTracker.API/"]
+COPY ["src/FitnessTracker.Application/FitnessTracker.Application.csproj", "src/FitnessTracker.Application/"]
 COPY ["src/FitnessTracker.Core/FitnessTracker.Core.csproj", "src/FitnessTracker.Core/"]
 COPY ["src/FitnessTracker.Infrastructure/FitnessTracker.Infrastructure.csproj", "src/FitnessTracker.Infrastructure/"]
 COPY ["src/FitnessTracker.Shared/FitnessTracker.Shared.csproj", "src/FitnessTracker.Shared/"]

@@ -1,15 +1,21 @@
-﻿using FitnessTracker.API.DTOs.Requests.Workout;
+﻿using FitnessTracker.Application.DTOs;
 using FluentValidation;
 
 namespace FitnessTracker.API.Validators.Workout
 {
     public class UpdateWorkoutDtoValidator : AbstractValidator<UpdateWorkoutDto>
     {
+        private const int MIN_TITLE_LENGTH = 3;
+        private const int MAX_TITLE_LENGTH = 50;
+        private const int MIN_CALORIES_BURNED = 0;
+        private readonly TimeSpan MinDuration = TimeSpan.FromMinutes(1);
+
         public UpdateWorkoutDtoValidator()
         {
             RuleFor(x => x.Title)
                 .NotEmpty().WithMessage("Title is required")
-                .Length(3, 50).WithMessage("Title must be between 3 and 50 characters");
+                .Length(MIN_TITLE_LENGTH, MAX_TITLE_LENGTH)
+                    .WithMessage($"Title must be between {MIN_TITLE_LENGTH} and {MAX_TITLE_LENGTH} characters");
 
             RuleFor(x => x.Type)
                 .IsInEnum().WithMessage("Type must be WorkoutType");
@@ -22,11 +28,13 @@ namespace FitnessTracker.API.Validators.Workout
 
             RuleFor(x => x.Duration)
                 .NotEmpty().WithMessage("Duration is required")
-                .GreaterThan(TimeSpan.Zero).WithMessage("Duration must be grater than 0");
+                .GreaterThanOrEqualTo(MinDuration)
+                    .WithMessage($"Duration must be grater than or equal to {MinDuration}");
 
             RuleFor(x => x.CaloriesBurned)
                 .NotEmpty().WithMessage("CaloriesBurned is required")
-                .GreaterThan(0).WithMessage("CaloriesBurned must be grater than 0");
+                .GreaterThan(MIN_CALORIES_BURNED)
+                    .WithMessage($"CaloriesBurned must be grater than {MIN_CALORIES_BURNED}");
 
             RuleFor(x => x.WorkoutDate)
                 .NotEmpty().WithMessage("WorkoutDate is required")

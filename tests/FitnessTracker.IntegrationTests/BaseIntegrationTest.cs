@@ -1,9 +1,9 @@
-﻿using FitnessTracker.API.DTOs;
-using FitnessTracker.API.DTOs.Requests.Workout;
-using FitnessTracker.Core.Entities;
+﻿using FitnessTracker.API.DTOs.Auth;
+using FitnessTracker.API.DTOs.Workout;
+using FitnessTracker.Application.DTOs;
 using FitnessTracker.Core.Entities.Enums;
 using FitnessTracker.Infrastructure.Data;
-using FitnessTracker.IntegrationTests.Utilities;
+using FitnessTracker.IntegrationTests.Helpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,13 +48,13 @@ namespace FitnessTracker.IntegrationTests
             return JsonSerializer.Deserialize<T>(content, JsonOptions);
         }
 
-        protected async Task AuthenticateAsync(string email = "test@test.com", string password = "Test123!")
+        protected async Task AuthenticateAsync(string email,
+            string password,
+            string uniqueValue = "")
         {
-            var loginRequest = new
-            {
-                Email = email,
-                Password = password
-            };
+            var loginRequest = new LoginRequestDto(
+                email + uniqueValue,
+                password + uniqueValue);
 
             var response = await Client.PostAsync("/api/auth/login", CreateJsonContent(loginRequest));
             response.EnsureSuccessStatusCode();
@@ -66,19 +66,15 @@ namespace FitnessTracker.IntegrationTests
                 new AuthenticationHeaderValue("Bearer", token);
         }
 
-        protected async Task<string> RegisterAndLoginAsync()
+        protected async Task<string> RegisterAndLoginAsync(string uniqueValue)
         {
-            var registerRequest = new
-            {
-                Username = TestConstants.Users.TestUsername,
-                Email = TestConstants.Users.TestEmail,
-                Password = TestConstants.Users.TestPassword
-            };
+            var registerRequest = TestDataFactory.CreateTestRegisterRequestDto(uniqueValue);
 
             var response = await Client.PostAsync("/api/auth/register", CreateJsonContent(registerRequest));
             response.EnsureSuccessStatusCode();
 
-            await AuthenticateAsync(registerRequest.Email, registerRequest.Password);
+            await AuthenticateAsync(registerRequest.Email,
+                registerRequest.Password);
 
             var user = await DbContext.Users.FirstOrDefaultAsync(u => u.Email == registerRequest.Email);
             return user?.Id ?? string.Empty;

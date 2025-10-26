@@ -1,4 +1,5 @@
-﻿using FitnessTracker.Shared.DTOs;
+﻿using FitnessTracker.Core.Exceptions;
+using FitnessTracker.Shared.DTOs;
 using System.Net;
 using System.Text.Json;
 
@@ -30,12 +31,10 @@ namespace FitnessTracker.API.Middleware
         {
             try
             {
-                _logger.LogInformation("ExceptionHandlingMiddleware: Processing request for {Path}", context.Request.Path);
                 await _next(context);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "An unhandled exception has occurred");
                 await HandleExceptionAsync(context, ex);
             }
         }
@@ -44,36 +43,149 @@ namespace FitnessTracker.API.Middleware
         {
             context.Response.ContentType = "application/json";
 
-            var response = context.Response;
-            var result = Result.Failure("An error occurred while processing your request");
+            ErrorResponse response;
 
             switch (exception)
             {
-                case UnauthorizedAccessException:
-                    response.StatusCode = (int)HttpStatusCode.Unauthorized;
-                    result = Result.Failure("Access denied");
+                case OperationCanceledException or TaskCanceledException:
+                    context.Response.StatusCode = (int)HttpStatusCode.RequestTimeout;
+                    response = new ErrorResponse
+                    {
+                        Error = "Request was cancelled",
+                        Code = "REQUEST_CANCELLED",
+                        Details = _env.IsDevelopment()
+                            ? new { reason = exception.Message }
+                            : null
+                    };
+                    _logger.LogInformation("Request was cancelled by the client");
                     break;
 
-                case FileNotFoundException:
-                    response.StatusCode = (int)HttpStatusCode.NotFound;
-                    result = Result.Failure("Resource not found");
+                case ValidationException validationEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    response = new ErrorResponse
+                    {
+                        Error = validationEx.Message,
+                        Code = "VALIDATION_ERROR",
+                        Details = validationEx.Errors
+                    };
+                    _logger.LogWarning(validationEx, "Validation error occurred");
                     break;
 
-                case ArgumentException:
-                case InvalidOperationException:
-                    response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    result = Result.Failure(exception.Message);
+                case NotFoundException notFoundEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.NotFound;
+                    response = new ErrorResponse
+                    {
+                        Error = notFoundEx.Message,
+                        Code = "NOT_FOUND"
+                    };
+                    _logger.LogWarning(notFoundEx, "Resource not found");
+                    break;
+
+                case UnauthorizedException unauthorizedEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+                    response = new ErrorResponse
+                    {
+                        Error = unauthorizedEx.Message,
+                        Code = "UNAUTHORIZED"
+                    };
+                    _logger.LogWarning(unauthorizedEx, "Unauthorized access attempt");
+                    break;
+
+                case AccessDeniedException accessDeniedEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+                    response = new ErrorResponse
+                    {
+                        Error = accessDeniedEx.Message,
+                        Code = "ACCESS_DENIED"
+                    };
+                    _logger.LogWarning(accessDeniedEx, "Access denied");
+                    break;
+
+                case ConflictException conflictEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+                    response = new ErrorResponse
+                    {
+                        Error = conflictEx.Message,
+                        Code = "CONFLICT"
+                    };
+                    _logger.LogWarning(conflictEx, "Conflict detected");
+                    break;
+
+                case InvalidPhotoUrlException invalidPhotoEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    response = new ErrorResponse
+                    {
+                        Error = invalidPhotoEx.Message,
+                        Code = "INVALID_PHOTO_URL"
+                    };
+                    _logger.LogWarning(invalidPhotoEx, "Invalid photo URL");
+                    break;
+
+                case PhotoNotFoundException photoNotFoundEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.NotFound;
+                    response = new ErrorResponse
+                    {
+                        Error = photoNotFoundEx.Message,
+                        Code = "PHOTO_NOT_FOUND"
+                    };
+                    _logger.LogWarning(photoNotFoundEx, "Photo not found");
+                    break;
+
+                case FileStorageException fileStorageEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                    response = new ErrorResponse
+                    {
+                        Error = "File storage error occurred",
+                        Code = "FILE_STORAGE_ERROR"
+                    };
+                    _logger.LogError(fileStorageEx, "File storage error");
+                    break;
+
+                case DataAccessException dataAccessEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                    response = new ErrorResponse
+                    {
+                        Error = "Database error occurred",
+                        Code = "DATABASE_ERROR"
+                    };
+                    _logger.LogError(dataAccessEx, "Data access error");
+                    break;
+
+                case AppException appEx:
+                    context.Response.StatusCode = (int)appEx.StatusCode;
+                    response = new ErrorResponse
+                    {
+                        Error = appEx.Message,
+                        Code = "APPLICATION_ERROR"
+                    };
+                    _logger.LogWarning(appEx, "Application exception occurred");
                     break;
 
                 default:
-                    response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    result = _env.IsDevelopment()
-                        ? Result.Failure($"Internal server error: {exception.Message}")
-                        : Result.Failure("Internal server error");
+                    context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                    response = new ErrorResponse
+                    {
+                        Error = _env.IsDevelopment()
+                            ? exception.Message
+                            : "An internal server error occurred",
+                        Code = "INTERNAL_ERROR"
+                    };
+                    _logger.LogError(exception, "Unhandled exception occurred");
                     break;
             }
 
-            await context.Response.WriteAsync(result.Error);
+            if (_env.IsDevelopment() && context.Response.StatusCode >= 500)
+            {
+                response.Details = new
+                {
+                    stackTrace = exception.StackTrace,
+                    exceptionType = exception.GetType().Name,
+                    innerException = exception.InnerException?.Message
+                };
+            }
+
+            var jsonResponse = JsonSerializer.Serialize(response, _jsonOptions);
+            await context.Response.WriteAsync(jsonResponse);
         }
     }
 }

@@ -1,181 +1,283 @@
-﻿using FitnessTracker.Core.Interfaces.Services;
+﻿using FitnessTracker.Core.Exceptions;
+using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Shared.DTOs;
+using FitnessTracker.Shared.Helpers;
 using FitnessTracker.Shared.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace FitnessTracker.Infrastructure.Services
 {
     public class FileStorageService : IFileStorageService
     {
-        private readonly FileStorageSettings _fileStorageSettings;
+        private const string DEFAULT_UPLOADS_DIRECTORY = "uploads";
+        private const string DEFAULT_USERS_DIRECTORY = "users";
+        private const string DEFAULT_WORKOUTS_DIRECTORY = "workouts";
 
-        public FileStorageService(IWebHostEnvironment environment,
-            IOptions<FileStorageSettings> fileStorageSettings)
+        private readonly FileStorageSettings _fileStorageSettings;
+        private readonly ILogger<FileStorageService> _logger;
+
+        public FileStorageService(
+            IWebHostEnvironment environment,
+            IOptions<FileStorageSettings> fileStorageSettings,
+            ILogger<FileStorageService> logger)
         {
             _fileStorageSettings = fileStorageSettings.Value;
+            _logger = logger;
+
             _fileStorageSettings.UploadPath = string.IsNullOrEmpty(_fileStorageSettings.UploadPath)
-                ? Path.Combine(environment.WebRootPath, "uploads", "users")
+                ? Path.Combine(environment.WebRootPath, DEFAULT_UPLOADS_DIRECTORY, DEFAULT_USERS_DIRECTORY)
                 : _fileStorageSettings.UploadPath;
 
             Directory.CreateDirectory(_fileStorageSettings.UploadPath);
         }
 
-        public Result<string> GetPhotoPath(string photoUrl, string userId)
+        public string GetPhotoPath(string photoUrl, string userId)
         {
-            try
+            var fileName = ExtractFileNameFromUrl(photoUrl);
+            if (string.IsNullOrEmpty(fileName))
             {
-                var fileName = ExtractFileNameFromUrl(photoUrl);
-                if (string.IsNullOrEmpty(fileName))
-                {
-                    return Result<string>.Failure("Invalid photo URL");
-                }
-
-                var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
-                var fullPath = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts", fileName);
-
-                if (!fullPath.StartsWith(userDirectory))
-                {
-                    return Result<string>.Failure("Access denied");
-                }
-
-                if (!File.Exists(fullPath))
-                {
-                    return Result<string>.Failure("Photo not found");
-                }
-
-                return Result<string>.Success(fullPath);
+                throw new InvalidPhotoUrlException();
             }
-            catch (Exception ex)
+
+            var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
+            var fullPath = Path.Combine(userDirectory, DEFAULT_WORKOUTS_DIRECTORY, fileName);
+
+            if (!fullPath.StartsWith(Path.GetFullPath(userDirectory)))
             {
-                return Result<string>.Failure($"Failed to get photo: {ex.Message}");
+                throw new AccessDeniedException();
             }
+
+            if (!File.Exists(fullPath))
+            {
+                throw new PhotoNotFoundException();
+            }
+
+            return fullPath;
         }
 
-        public async Task<Result<IEnumerable<string>>> SaveWorkoutPhotosAsync(
+        public async Task<IEnumerable<string>> SaveWorkoutPhotosAsync(
             string userId,
-            IEnumerable<IFormFile> photos)
+            IEnumerable<IFormFile> photos,
+            CancellationToken cancellationToken = default)
         {
             if (photos == null || !photos.Any())
             {
-                return Result<IEnumerable<string>>.Success((IEnumerable<string>)[]);
+                return [];
             }
 
             var workoutUrls = GetWorkoutUrls(userId, photos);
+            var savedUrls = new List<string>();
+            var savedFiles = new List<string>();
 
-            if (!workoutUrls.IsSuccess || workoutUrls.Value == null)
+            try
             {
-                return Result<IEnumerable<string>>.Failure(workoutUrls.Error);
-            }
-
-            foreach (var photo in workoutUrls.Value)
-            {
-                try
+                foreach (var photo in workoutUrls)
                 {
+                    if (photo.File.Length == 0)
+                    {
+                        throw new InvalidPhotoUrlException();
+                    }
+
                     var fileName = ExtractFileNameFromUrl(photo.Url);
                     if (string.IsNullOrEmpty(fileName))
                     {
-                        return Result<IEnumerable<string>>.Failure("Invalid photo URL");
+                        throw new InvalidPhotoUrlException();
+                    }
+
+                    var fileExt = Path.GetExtension(fileName);
+                    if (!AppConstants.AllowedContentExtensionsWithType.ContainsKey(fileExt))
+                    {
+                        throw new InvalidPhotoExtensionException(fileExt);
                     }
 
                     var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
+                    var fullPath = Path.Combine(userDirectory, DEFAULT_WORKOUTS_DIRECTORY, fileName);
 
-                    var fullPath = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts", fileName);
-
-                    if (!fullPath.StartsWith(userDirectory))
+                    if (!fullPath.StartsWith(Path.GetFullPath(userDirectory)))
                     {
-                        return Result<IEnumerable<string>>.Failure("Access denied");
+                        throw new AccessDeniedException();
+                    }
+
+                    var directory = Path.GetDirectoryName(fullPath);
+                    if (!Directory.Exists(directory))
+                    {
+                        Directory.CreateDirectory(directory!);
                     }
 
                     using var stream = new FileStream(fullPath, FileMode.Create);
-                    await photo.File.CopyToAsync(stream);
+                    await photo.File.CopyToAsync(stream, cancellationToken);
+
+                    savedUrls.Add(photo.Url);
+                    savedFiles.Add(fullPath);
+                }
+
+                return savedUrls;
+            }
+            catch (Exception)
+            {
+                RollbackSavedFiles(savedFiles);
+                throw;
+            }
+        }
+
+        public void DeleteWorkoutPhotos(string userId, IEnumerable<string> photoUrls)
+        {
+            if (photoUrls == null || !photoUrls.Any())
+            {
+                return;
+            }
+
+            foreach (var photoUrl in photoUrls)
+            {
+                try
+                {
+                    var fileName = ExtractFileNameFromUrl(photoUrl);
+                    if (string.IsNullOrEmpty(fileName))
+                    {
+                        _logger.LogWarning("Invalid photo URL during deletion: {PhotoUrl}", photoUrl);
+                        continue;
+                    }
+
+                    var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
+                    var fullPath = Path.Combine(userDirectory, DEFAULT_WORKOUTS_DIRECTORY, fileName);
+
+                    if (!fullPath.StartsWith(Path.GetFullPath(userDirectory)))
+                    {
+                        _logger.LogWarning("Access denied for photo deletion: User {UserId}, Path {Path}", userId, fullPath);
+                        throw new AccessDeniedException();
+                    }
+
+                    if (File.Exists(fullPath))
+                    {
+                        File.Delete(fullPath);
+                        _logger.LogInformation("Deleted photo: {Path}", fullPath);
+                    }
+                }
+                catch (AppException)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
-                    return Result<IEnumerable<string>>.Failure($"Failed to save {photo.File.FileName}: {ex.Message}");
+                    _logger.LogError(ex, "Failed to delete photo {PhotoUrl} for user {UserId}", photoUrl, userId);
+                    throw new FileStorageException($"Failed to delete photo: {ex.Message}");
                 }
             }
-
-            return Result<IEnumerable<string>>.Success(workoutUrls.Value.Select(w => w.Url));
-        }
-
-        public Result DeleteWorkoutDirectory(string userId, IEnumerable<string> photoUrls)
-        {
-            foreach (var photoUrl in photoUrls)
-            {
-                var fileName = ExtractFileNameFromUrl(photoUrl);
-
-                if (string.IsNullOrEmpty(fileName))
-                {
-                    return Result.Failure("Invalid photo URL");
-                }
-
-                var userDirectory = Path.Combine(_fileStorageSettings.UploadPath, userId);
-
-                var fullPath = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts", fileName);
-
-                if (!fullPath.StartsWith(userDirectory))
-                {
-                    return Result.Failure("Access denied");
-                }
-
-                if (File.Exists(fullPath))
-                {
-                    File.Delete(fullPath);
-                }
-            }
-
-            return Result.Success();
         }
 
         #region Internal implementation
 
-        private Result<IEnumerable<FileWithUrlDto>> GetWorkoutUrls(string userId, IEnumerable<IFormFile> photos)
+        private IEnumerable<FileWithUrlDto> GetWorkoutUrls(string userId, IEnumerable<IFormFile> photos)
         {
-            var creatingResult = CreateWorkoutDirectory(userId);
-            if (!creatingResult.IsSuccess)
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                return Result<IEnumerable<FileWithUrlDto>>.Failure(creatingResult.Error);
+                throw new ValidationException("User ID is required");
             }
+
+            if (photos == null)
+            {
+                throw new ValidationException("Photos collection cannot be null");
+            }
+
+            CreateWorkoutDirectory(userId);
 
             var savedUrls = new List<FileWithUrlDto>();
 
             foreach (var photo in photos)
             {
-                if (photo == null || photo.Length == 0)
+                if (photo == null)
                 {
+                    _logger.LogWarning("Null photo encountered in collection");
                     continue;
                 }
 
-                var validationResult = ValidateFile(photo);
-
-                if (!validationResult.IsSuccess)
-                {
-                    return Result<IEnumerable<FileWithUrlDto>>.Failure($"File {photo}: {validationResult.Error}");
-                }
+                ValidateFile(photo);
 
                 var fileName = GenerateFileName(photo.FileName);
-                var relativePath = Path.Combine("users", userId, "workouts", fileName);
-
+                var relativePath = Path.Combine(DEFAULT_USERS_DIRECTORY, userId, DEFAULT_WORKOUTS_DIRECTORY, fileName);
                 var fileUrl = GenerateFileUrl(relativePath);
+
                 savedUrls.Add(new FileWithUrlDto(fileUrl, photo));
             }
 
-            return Result<IEnumerable<FileWithUrlDto>>.Success(savedUrls as IEnumerable<FileWithUrlDto>);
-        }
-
-        private Result<string> CreateWorkoutDirectory(string userId)
-        {
-            var path = Path.Combine(_fileStorageSettings.UploadPath, userId, "workouts");
-            if (Directory.Exists(path))
+            if (savedUrls.Count == 0)
             {
-                return Result<string>.Success(path);
+                throw new ValidationException("No valid photos found to upload");
             }
 
-            Directory.CreateDirectory(path);
+            return savedUrls;
+        }
 
-            return Result<string>.Success(path);
+        private void CreateWorkoutDirectory(string userId)
+        {
+            try
+            {
+                var path = Path.Combine(_fileStorageSettings.UploadPath, userId, DEFAULT_WORKOUTS_DIRECTORY);
+
+                if (!Directory.Exists(path))
+                {
+                    Directory.CreateDirectory(path);
+                    _logger.LogInformation("Created workout directory for user {UserId}", userId);
+                }
+            }
+            catch (AppException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to create directory for user {UserId}", userId);
+                throw new FileStorageException($"Failed to create directory for user {userId}: {ex.Message}");
+            }
+        }
+
+        private void ValidateFile(IFormFile file)
+        {
+            if (file.Length == 0)
+            {
+                throw new ValidationException($"File {file.FileName} is empty");
+            }
+
+            if (file.Length > _fileStorageSettings.MaxFileSize)
+            {
+                var maxSizeMb = _fileStorageSettings.MaxFileSize / AppConstants.MEGABYTE_SIZE;
+                throw new ValidationException($"File {file.FileName} exceeds maximum size of {maxSizeMb}MB");
+            }
+
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (!_fileStorageSettings.AllowedExtensions.Contains(extension))
+            {
+                throw new ValidationException(
+                    $"File {file.FileName} has invalid extension. Allowed: {string.Join(", ", _fileStorageSettings.AllowedExtensions)}");
+            }
+        }
+
+        private void RollbackSavedFiles(List<string> savedFiles)
+        {
+            _logger.LogWarning("Rolling back {Count} saved files due to error", savedFiles.Count);
+
+            foreach (var filePath in savedFiles)
+            {
+                try
+                {
+                    if (File.Exists(filePath))
+                    {
+                        File.Delete(filePath);
+                        _logger.LogInformation("Rolled back file: {FilePath}", filePath);
+                    }
+                }
+                catch (AppException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to delete file during rollback: {FilePath}", filePath);
+                }
+            }
         }
 
         private string GenerateFileName(string originalFileName)
@@ -187,7 +289,7 @@ namespace FitnessTracker.Infrastructure.Services
         private string GenerateFileUrl(string relativePath)
         {
             var normalizedPath = relativePath.Replace("\\", "/");
-            return $"{_fileStorageSettings.BaseUrl}/api/media/{normalizedPath}";
+            return $"{_fileStorageSettings.BaseUrl?.TrimEnd('/')}/{normalizedPath.TrimStart('/')}";
         }
 
         private string? ExtractFileNameFromUrl(string photoUrl)
@@ -202,26 +304,19 @@ namespace FitnessTracker.Infrastructure.Services
                 var uri = new Uri(photoUrl);
                 return Path.GetFileName(uri.AbsolutePath);
             }
-            catch
+            catch (AppException)
             {
-                return Path.GetFileName(photoUrl);
+                throw;
             }
-        }
-
-        private Result ValidateFile(IFormFile file)
-        {
-            if (file.Length > _fileStorageSettings.MaxFileSize)
+            catch (UriFormatException)
             {
-                return Result.Failure($"File size exceeds {_fileStorageSettings.MaxFileSize / 1024 / 1024}MB");
+                return Path.GetFileName(photoUrl.TrimStart('/'));
             }
-
-            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-            if (!_fileStorageSettings.AllowedExtensions.Contains(extension))
+            catch (Exception ex)
             {
-                return Result.Failure($"Allowed extensions: {string.Join(", ", _fileStorageSettings.AllowedExtensions)}");
+                _logger.LogWarning(ex, "Failed to extract filename from URL: {PhotoUrl}", photoUrl);
+                return null;
             }
-
-            return Result.Success();
         }
 
         #endregion

@@ -1,4 +1,5 @@
-﻿using FitnessTracker.API.DTOs.Requests.Auth;
+﻿using FitnessTracker.API.DTOs.Auth;
+using FitnessTracker.API.Extensions;
 using FitnessTracker.Core.Interfaces.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
@@ -23,55 +24,32 @@ namespace FitnessTracker.API.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
+        public async Task<IActionResult> Register([FromBody] RegisterRequestDto request,
+            CancellationToken cancellationToken)
         {
-            var validationResult = await _registerValidator.ValidateAsync(request);
-            if (!validationResult.IsValid)
-            {
-                return BadRequest(new
-                {
-                    errors = validationResult.Errors.Select(e => new {
-                        field = e.PropertyName,
-                        message = e.ErrorMessage
-                    })
-                });
-            }
+            await _registerValidator.ValidateRequestAsync(request, cancellationToken);
 
             var result = await _authService.RegisterAsync(
                 request.Username,
                 request.Email,
-                request.Password);
+                request.Password,
+                cancellationToken);
 
-            if (!result.IsSuccess)
-            {
-                return Unauthorized(result.Error);
-            }
-
-            return Ok(result.Value);
+            return Ok(result);
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto request,
+            CancellationToken cancellationToken)
         {
-            var validationResult = await _loginValidator.ValidateAsync(request);
-            if (!validationResult.IsValid)
-            {
-                return BadRequest(new
-                {
-                    errors = validationResult.Errors.Select(e => e.ErrorMessage)
-                });
-            }
+            await _loginValidator.ValidateRequestAsync(request, cancellationToken);
 
             var result = await _authService.LoginAsync(
                 request.Email,
-                request.Password);
+                request.Password,
+                cancellationToken);
 
-            if (!result.IsSuccess)
-            {
-                return Unauthorized(result.Error);
-            }
-
-            return Ok(result.Value);
+            return Ok(result);
         }
     }
 }

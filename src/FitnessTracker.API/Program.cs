@@ -1,5 +1,6 @@
 using FitnessTracker.API.Extensions;
-using FitnessTracker.Core.Extensions;
+using FitnessTracker.Application.Facades;
+using FitnessTracker.Application.Mapping;
 using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Core.Services;
 using FitnessTracker.Infrastructure.Extensions;
@@ -21,23 +22,31 @@ namespace FitnessTracker.API
             builder.Services.AddLogging();
             builder.Services.AddControllers();
             builder.Services.AddValidatorsFromAssemblyContaining<Program>();
-            builder.Services.AddAutoMapper(c => c.AddMaps(typeof(Program).Assembly));
+            builder.Services.AddAutoMapper(cfg =>
+            {
+                cfg.AddProfile<WorkoutMappingProfile>();
+            });
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerServices();
 
             builder.Services.Configure<DatabaseSettings>(
-                builder.Configuration.GetSection(DatabaseSettings.SectionName));
+                builder.Configuration.GetSection(DatabaseSettings.SECTION_NAME));
             builder.Services.Configure<JwtSettings>(
-                builder.Configuration.GetSection(JwtSettings.SectionName));
+                builder.Configuration.GetSection(JwtSettings.SECTION_NAME));
             builder.Services.Configure<FileStorageSettings>(
-                builder.Configuration.GetSection(FileStorageSettings.SectionName));
+                builder.Configuration.GetSection(FileStorageSettings.SECTION_NAME));
 
             builder.Services.AddDatabaseServices(builder.Configuration);
-            builder.Services.AddAuthServices(builder.Configuration);
+
+            builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+            builder.Services.AddJwtServices(builder.Configuration);
+            builder.Services.AddScoped<IAuthService, AuthService>();
 
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+            builder.Services.AddScoped<IAdvancedOperationsService, AdvancedOperationsService>();
             builder.Services.AddScoped<IWorkoutService, WorkoutService>();
+            builder.Services.AddScoped<WorkoutsFacade>();
 
             builder.Services.AddCors(options =>
             {
@@ -75,10 +84,7 @@ namespace FitnessTracker.API
             app.UseAuthentication();
             app.UseAuthorization();
 
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandling();
-            }
+            app.UseExceptionHandling();
             app.UseUserIdMiddleware();
 
             app.MapControllers();
@@ -87,7 +93,7 @@ namespace FitnessTracker.API
 
             app.MapGet("/", () => Results.Redirect("/swagger"));
 
-            app.MapGet("/swagger/v1/swagger.json", async (HttpContext context) =>
+            app.MapGet("/swagger/v1/swagger.json", async context =>
             {
                 var swaggerProvider = context.RequestServices.GetRequiredService<ISwaggerProvider>();
                 var swagger = swaggerProvider.GetSwagger("v1");
