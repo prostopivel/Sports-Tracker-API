@@ -1,4 +1,4 @@
-﻿using FitnessTracker.IntegrationTests.Utilities;
+﻿using FitnessTracker.IntegrationTests.Helpers;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
@@ -17,12 +17,9 @@ namespace FitnessTracker.IntegrationTests.Controllers
         public async Task Register_WithValidData_ReturnsOkWithToken()
         {
             // Arrange
-            var registerRequest = new
-            {
-                Username = TestConstants.Users.TestUsername,
-                Email = TestConstants.Users.TestEmail,
-                Password = TestConstants.Users.TestPassword
-            };
+            var uniqueValue = Guid.NewGuid().ToString();
+
+            var registerRequest = TestDataFactory.CreateTestRegisterRequestDto(uniqueValue);
 
             // Act
             var response = await Client.PostAsync("/api/auth/register", CreateJsonContent(registerRequest));
@@ -44,12 +41,11 @@ namespace FitnessTracker.IntegrationTests.Controllers
         public async Task Register_WithInvalidEmail_ReturnsBadRequest()
         {
             // Arrange
-            var registerRequest = new
-            {
-                Username = TestConstants.Users.TestUsername,
-                Email = "invalid-email",
-                Password = TestConstants.Users.TestPassword
-            };
+            var uniqueValue = Guid.NewGuid().ToString();
+
+            var registerRequest = TestDataFactory.CreateTestRegisterRequestDto(uniqueValue)
+                with
+            { Email = "invalid-email" };
 
             // Act
             var response = await Client.PostAsync("/api/auth/register", CreateJsonContent(registerRequest));
@@ -62,12 +58,11 @@ namespace FitnessTracker.IntegrationTests.Controllers
         public async Task Register_WithWeakPassword_ReturnsBadRequest()
         {
             // Arrange
-            var registerRequest = new
-            {
-                Username = TestConstants.Users.TestUsername,
-                Email = TestConstants.Users.TestEmail,
-                Password = "invalid-possword"
-            };
+            var uniqueValue = Guid.NewGuid().ToString();
+
+            var registerRequest = TestDataFactory.CreateTestRegisterRequestDto(uniqueValue)
+                with
+            { Password = "invalid-possword" };
 
             // Act
             var response = await Client.PostAsync("/api/auth/register", CreateJsonContent(registerRequest));
@@ -80,20 +75,13 @@ namespace FitnessTracker.IntegrationTests.Controllers
         public async Task Login_WithValidCredentials_ReturnsOkWithToken()
         {
             // Arrange
-            var registerRequest = new
-            {
-                Username = TestConstants.Users.TestUsername,
-                Email = TestConstants.Users.TestEmail,
-                Password = TestConstants.Users.TestPassword
-            };
+            var uniqueValue = Guid.NewGuid().ToString();
+
+            var registerRequest = TestDataFactory.CreateTestRegisterRequestDto(uniqueValue);
 
             await Client.PostAsync("/api/auth/register", CreateJsonContent(registerRequest));
 
-            var loginRequest = new
-            {
-                Email = TestConstants.Users.TestEmail,
-                Password = TestConstants.Users.TestPassword
-            };
+            var loginRequest = TestDataFactory.CreateTestLoginRequestDto(uniqueValue);
 
             // Act
             var response = await Client.PostAsync("/api/auth/login", CreateJsonContent(loginRequest));
@@ -111,11 +99,7 @@ namespace FitnessTracker.IntegrationTests.Controllers
         public async Task Login_WithInvalidCredentials_ReturnsUnauthorized()
         {
             // Arrange
-            var loginRequest = new
-            {
-                Email = TestConstants.Users.TestEmail,
-                Password = TestConstants.Users.TestPassword
-            };
+            var loginRequest = TestDataFactory.CreateTestLoginRequestDto(Guid.NewGuid().ToString());
 
             // Act
             var response = await Client.PostAsync("/api/auth/login", CreateJsonContent(loginRequest));

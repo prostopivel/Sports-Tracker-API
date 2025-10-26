@@ -1,5 +1,6 @@
 using FitnessTracker.API.Extensions;
 using FitnessTracker.Application.Facades;
+using FitnessTracker.Application.Mapping;
 using FitnessTracker.Core.Interfaces.Services;
 using FitnessTracker.Core.Services;
 using FitnessTracker.Infrastructure.Extensions;
@@ -21,7 +22,10 @@ namespace FitnessTracker.API
             builder.Services.AddLogging();
             builder.Services.AddControllers();
             builder.Services.AddValidatorsFromAssemblyContaining<Program>();
-            builder.Services.AddAutoMapper(c => c.AddMaps(typeof(Program).Assembly));
+            builder.Services.AddAutoMapper(cfg =>
+            {
+                cfg.AddProfile<WorkoutMappingProfile>();
+            });
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerServices();
@@ -80,10 +84,7 @@ namespace FitnessTracker.API
             app.UseAuthentication();
             app.UseAuthorization();
 
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandling();
-            }
+            app.UseExceptionHandling();
             app.UseUserIdMiddleware();
 
             app.MapControllers();
