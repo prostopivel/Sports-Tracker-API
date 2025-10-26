@@ -3,6 +3,10 @@ using FluentValidation;
 
 namespace FitnessTracker.API.Validators.Auth
 {
+    /// <summary>
+    /// Validator for <see cref="RegisterRequestDto"/> objects using FluentValidation.
+    /// Defines comprehensive validation rules for user registration including username, email, and password security requirements.
+    /// </summary>
     public class RegisterRequestDtoValidator : AbstractValidator<RegisterRequestDto>
     {
         private const int MIN_USERNAME_LENGTH = 3;
@@ -10,6 +14,10 @@ namespace FitnessTracker.API.Validators.Auth
         private const int MAX_EMAIL_LENGTH = 100;
         private const int MIN_PASSWORD_LENGTH = 3;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RegisterRequestDtoValidator"/> class.
+        /// Configures validation rules for user registration data including username format, email validity, and password strength.
+        /// </summary>
         public RegisterRequestDtoValidator()
         {
             RuleFor(x => x.Username)

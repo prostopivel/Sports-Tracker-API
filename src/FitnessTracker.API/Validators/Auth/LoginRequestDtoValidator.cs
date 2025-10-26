@@ -3,8 +3,16 @@ using FluentValidation;
 
 namespace FitnessTracker.API.Validators.Auth
 {
+    /// <summary>
+    /// Validator for <see cref="LoginRequestDto"/> objects using FluentValidation.
+    /// Defines validation rules for user login operations including email format and password presence.
+    /// </summary>
     public class LoginRequestDtoValidator : AbstractValidator<LoginRequestDto>
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="LoginRequestDtoValidator"/> class.
+        /// Configures validation rules for user login credentials including email validity and password requirement.
+        /// </summary>
         public LoginRequestDtoValidator()
         {
             RuleFor(x => x.Email)

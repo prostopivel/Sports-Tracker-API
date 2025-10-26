@@ -2,17 +2,27 @@
 
 namespace FitnessTracker.API.Middleware
 {
+    /// <summary>
+    /// Middleware for extracting and validating user ID from JWT tokens in authenticated requests.
+    /// Ensures that authenticated users have a valid user ID claim and makes it available to downstream components.
+    /// </summary>
     public class UserIdMiddleware
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<UserIdMiddleware> _logger;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="UserIdMiddleware"/> class.
+        /// </summary>
         public UserIdMiddleware(RequestDelegate next, ILogger<UserIdMiddleware> logger)
         {
             _next = next;
             _logger = logger;
         }
 
+        /// <summary>
+        /// Processes HTTP requests to extract and validate user ID from authentication tokens.
+        /// </summary>
         public async Task InvokeAsync(HttpContext context)
         {
             if (!(context.User?.Identity?.IsAuthenticated ?? false))

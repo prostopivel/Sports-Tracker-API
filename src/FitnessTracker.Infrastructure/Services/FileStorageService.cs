@@ -10,6 +10,10 @@ using Microsoft.Extensions.Options;
 
 namespace FitnessTracker.Infrastructure.Services
 {
+    /// <summary>
+    /// Service for managing file storage operations, including saving, retrieving, and deleting workout photos.
+    /// Implements <see cref="IFileStorageService"/> to handle file operations with security validation and rollback support.
+    /// </summary>
     public class FileStorageService : IFileStorageService
     {
         private const string DEFAULT_UPLOADS_DIRECTORY = "uploads";
@@ -19,6 +23,10 @@ namespace FitnessTracker.Infrastructure.Services
         private readonly FileStorageSettings _fileStorageSettings;
         private readonly ILogger<FileStorageService> _logger;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FileStorageService"/> class.
+        /// Sets up the upload directory and ensures it exists.
+        /// </summary>
         public FileStorageService(
             IWebHostEnvironment environment,
             IOptions<FileStorageSettings> fileStorageSettings,
@@ -34,6 +42,14 @@ namespace FitnessTracker.Infrastructure.Services
             Directory.CreateDirectory(_fileStorageSettings.UploadPath);
         }
 
+        /// <summary>
+        /// Retrieves the full physical file path for a photo URL belonging to a specific user.
+        /// Validates path security and file existence.
+        /// </summary>
+        /// <returns>The full physical path to the photo file.</returns>
+        /// <exception cref="InvalidPhotoUrlException"/>
+        /// <exception cref="AccessDeniedException"/>
+        /// <exception cref="PhotoNotFoundException"/>
         public string GetPhotoPath(string photoUrl, string userId)
         {
             var fileName = ExtractFileNameFromUrl(photoUrl);
@@ -58,6 +74,15 @@ namespace FitnessTracker.Infrastructure.Services
             return fullPath;
         }
 
+        /// <summary>
+        /// Saves multiple workout photos for a user with validation and automatic rollback on failure.
+        /// Validates file size, extensions, and generates secure file names.
+        /// </summary>
+        /// <returns>A collection of URLs for the saved photos.</returns>
+        /// <exception cref="ValidationException"/>
+        /// <exception cref="InvalidPhotoExtensionException"/>
+        /// <exception cref="AccessDeniedException"/>
+        /// <exception cref="FileStorageException"/>
         public async Task<IEnumerable<string>> SaveWorkoutPhotosAsync(
             string userId,
             IEnumerable<IFormFile> photos,
@@ -123,6 +148,11 @@ namespace FitnessTracker.Infrastructure.Services
             }
         }
 
+        /// <summary>
+        /// Deletes multiple workout photos for a user with security validation and error handling.
+        /// </summary>
+        /// <exception cref="AccessDeniedException"/>
+        /// <exception cref="FileStorageException"/>
         public void DeleteWorkoutPhotos(string userId, IEnumerable<string> photoUrls)
         {
             if (photoUrls == null || !photoUrls.Any())

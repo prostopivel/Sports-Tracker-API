@@ -2,8 +2,17 @@
 
 namespace FitnessTracker.API.Extensions
 {
+    /// <summary>
+    /// Extension methods for <see cref="IServiceCollection"/> to configure Swagger/OpenAPI services.
+    /// Provides methods to set up API documentation with JWT authentication support.
+    /// </summary>
     public static class ServiceCollectionExtensions
     {
+        /// <summary>
+        /// Registers Swagger/OpenAPI services for API documentation and exploration.
+        /// Configures Swagger with JWT Bearer authentication support for testing protected endpoints.
+        /// </summary>
+        /// <returns>The service collection for chaining.</returns>
         public static IServiceCollection AddSwaggerServices(this IServiceCollection services)
         {
             services.AddEndpointsApiExplorer();

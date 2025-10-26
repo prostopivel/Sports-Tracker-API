@@ -4,16 +4,22 @@ using FitnessTracker.Core.Interfaces.Repositories;
 using FitnessTracker.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System;
 using System.Linq.Expressions;
 
 namespace FitnessTracker.Infrastructure.Repositories
 {
+    /// <summary>
+    /// Repository for managing Workout entities in the database.
+    /// Implements <see cref="IWorkoutRepository"/> to provide data access operations for workouts.
+    /// </summary>
     public class WorkoutRepository : IWorkoutRepository
     {
         private readonly ApplicationDbContext _context;
         private readonly ILogger<WorkoutRepository> _logger;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WorkoutRepository"/> class.
+        /// </summary>
         public WorkoutRepository(ApplicationDbContext context,
             ILogger<WorkoutRepository> logger)
         {
@@ -21,6 +27,12 @@ namespace FitnessTracker.Infrastructure.Repositories
             _logger = logger;
         }
 
+        /// <summary>
+        /// Retrieves a paginated and filtered list of workouts for a specific user.
+        /// Supports filtering, sorting, and pagination with default values.
+        /// </summary>
+        /// <returns>A collection of user workouts matching the criteria.</returns>
+        /// <exception cref="DataAccessException"/>
         public async Task<IEnumerable<Workout>> GetUserWorkoutsAsync(string userId,
             int pageNumber = 1,
             int pageSize = 10,
@@ -55,6 +67,13 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
+        /// <summary>
+        /// Retrieves a specific workout by its ID.
+        /// Uses AsNoTracking for read-only operations.
+        /// </summary>
+        /// <returns>The workout entity if found.</returns>
+        /// <exception cref="NotFoundException"/>
+        /// <exception cref="DataAccessException"/>
         public async Task<Workout> GetAsync(string id,
             CancellationToken cancellationToken = default)
         {
@@ -78,6 +97,13 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
+        /// <summary>
+        /// Adds a new workout to the database.
+        /// Checks for existing workout with the same ID before adding.
+        /// </summary>
+        /// <returns>The added workout entity.</returns>
+        /// <exception cref="ConflictException"/>
+        /// <exception cref="DataAccessException"/>
         public async Task<Workout> AddAsync(Workout workout,
             CancellationToken cancellationToken = default)
         {
@@ -109,6 +135,13 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
+        /// <summary>
+        /// Updates an existing workout in the database.
+        /// Preserves the existing progress photos collection during update.
+        /// </summary>
+        /// <returns>The updated workout entity.</returns>
+        /// <exception cref="NotFoundException"/>
+        /// <exception cref="DataAccessException"/>
         public async Task<Workout> UpdateAsync(Workout workout,
             CancellationToken cancellationToken = default)
         {
@@ -141,12 +174,17 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
+        /// <summary>
+        /// Deletes a workout from the database by its ID.
+        /// </summary>
+        /// <exception cref="NotFoundException"/>
+        /// <exception cref="DataAccessException"/>
         public async Task DeleteAsync(string id,
             CancellationToken cancellationToken = default)
         {
             try
             {
-                var entity = await _context.Workouts.FindAsync(id, cancellationToken)
+                var entity = await _context.Workouts.FindAsync([id], cancellationToken)
                     ?? throw new NotFoundException("Workout", id);
 
                 _context.Workouts.Remove(entity);
@@ -173,7 +211,7 @@ namespace FitnessTracker.Infrastructure.Repositories
         {
             return await _context.Workouts
                 .AsNoTracking()
-                .AnyAsync(w => w.Id == id);
+                .AnyAsync(w => w.Id == id, cancellationToken);
         }
     }
 }

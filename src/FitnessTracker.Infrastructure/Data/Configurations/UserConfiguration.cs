@@ -4,6 +4,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FitnessTracker.Infrastructure.Data.Configurations
 {
+    /// <summary>
+    /// Configures the database mapping and constraints for the <see cref="User"/> entity.
+    /// Implements <see cref="IEntityTypeConfiguration{TEntity}"/> to define Entity Framework Core model configuration.
+    /// </summary>
     internal class UserConfiguration : IEntityTypeConfiguration<User>
     {
         private const int MAX_ID_LENGTH = 36;
@@ -12,6 +16,9 @@ namespace FitnessTracker.Infrastructure.Data.Configurations
         private const int MAX_PASSWORD_HASH_LENGTH = 255;
         private const string DEFAULT_CREATED_AT_VALUE = "NOW()";
 
+        /// <summary>
+        /// Configures the entity mapping, properties, constraints, indexes, and relationships for the User entity.
+        /// </summary>
         public void Configure(EntityTypeBuilder<User> builder)
         {
             builder.HasKey(u => u.Id);

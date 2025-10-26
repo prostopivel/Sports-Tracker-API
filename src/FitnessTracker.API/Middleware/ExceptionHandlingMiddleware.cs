@@ -5,6 +5,10 @@ using System.Text.Json;
 
 namespace FitnessTracker.API.Middleware
 {
+    /// <summary>
+    /// Global exception handling middleware that catches and processes all unhandled exceptions in the API.
+    /// Provides consistent error responses and appropriate HTTP status codes for different exception types.
+    /// </summary>
     public class ExceptionHandlingMiddleware
     {
         private readonly RequestDelegate _next;
@@ -12,6 +16,9 @@ namespace FitnessTracker.API.Middleware
         private readonly IHostEnvironment _env;
         private readonly JsonSerializerOptions _jsonOptions;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ExceptionHandlingMiddleware"/> class.
+        /// </summary>
         public ExceptionHandlingMiddleware(
             RequestDelegate next,
             ILogger<ExceptionHandlingMiddleware> logger,
@@ -27,6 +34,9 @@ namespace FitnessTracker.API.Middleware
             };
         }
 
+        /// <summary>
+        /// Processes HTTP requests and catches any unhandled exceptions.
+        /// </summary>
         public async Task InvokeAsync(HttpContext context)
         {
             try
@@ -39,6 +49,9 @@ namespace FitnessTracker.API.Middleware
             }
         }
 
+        /// <summary>
+        /// Handles exceptions by mapping them to appropriate HTTP responses with structured error information.
+        /// </summary>
         private async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
             context.Response.ContentType = "application/json";

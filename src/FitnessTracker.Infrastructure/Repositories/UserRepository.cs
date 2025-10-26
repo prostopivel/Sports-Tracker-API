@@ -7,11 +7,18 @@ using Microsoft.Extensions.Logging;
 
 namespace FitnessTracker.Infrastructure.Repositories
 {
+    /// <summary>
+    /// Repository for managing User entities in the database.
+    /// Implements <see cref="IUserRepository"/> to provide data access operations for users.
+    /// </summary>
     public class UserRepository : IUserRepository
     {
         private readonly ApplicationDbContext _context;
         private readonly ILogger<WorkoutRepository> _logger;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="UserRepository"/> class.
+        /// </summary>
         public UserRepository(ApplicationDbContext context,
             ILogger<WorkoutRepository> logger)
         {
@@ -19,6 +26,13 @@ namespace FitnessTracker.Infrastructure.Repositories
             _logger = logger;
         }
 
+        /// <summary>
+        /// Retrieves a user by their email address.
+        /// Uses AsNoTracking for read-only operations.
+        /// </summary>
+        /// <returns>The user entity if found.</returns>
+        /// <exception cref="UnauthorizedException"/>
+        /// <exception cref="DataAccessException"/>
         public async Task<User> GetByEmailAsync(string email,
             CancellationToken cancellationToken = default)
         {
@@ -42,6 +56,10 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
+        /// <summary>
+        /// Adds a new user to the database.
+        /// </summary>
+        /// <exception cref="DataAccessException"/>
         public async Task AddAsync(User user,
             CancellationToken cancellationToken = default)
         {
@@ -66,6 +84,11 @@ namespace FitnessTracker.Infrastructure.Repositories
             }
         }
 
+        /// <summary>
+        /// Checks if an email address is unique in the database.
+        /// Uses AsNoTracking for efficient existence checks.
+        /// </summary>
+        /// <returns>True if email is unique, false if already exists.</returns>
         public async Task<bool> IsEmailUniqueAsync(string email,
             CancellationToken cancellationToken = default)
         {

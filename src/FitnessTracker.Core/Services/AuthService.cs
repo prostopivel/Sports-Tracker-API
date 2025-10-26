@@ -5,12 +5,19 @@ using FitnessTracker.Core.Interfaces.Services;
 
 namespace FitnessTracker.Core.Services
 {
+    /// <summary>
+    /// Service for handling user authentication and registration operations.
+    /// Implements <see cref="IAuthService"/> to provide user identity management.
+    /// </summary>
     public class AuthService : IAuthService
     {
         private readonly IUserRepository _userRepository;
         private readonly IJwtService _jwtService;
         private readonly IPasswordHasher _passwordHasher;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AuthService"/> class.
+        /// </summary>
         public AuthService(
             IUserRepository userRepository,
             IJwtService jwtService,
@@ -21,6 +28,12 @@ namespace FitnessTracker.Core.Services
             _passwordHasher = passwordHasher;
         }
 
+        /// <summary>
+        /// Authenticates a user with email and password credentials.
+        /// Verifies user existence and password validity, then generates a JWT token.
+        /// </summary>
+        /// <returns>A JWT token for the authenticated user.</returns>
+        /// <exception cref="UnauthorizedException"/>
         public async Task<string> LoginAsync(string email,
             string password,
             CancellationToken cancellationToken = default)
@@ -34,6 +47,12 @@ namespace FitnessTracker.Core.Services
             return _jwtService.GenerateToken(user);
         }
 
+        /// <summary>
+        /// Registers a new user with the provided credentials.
+        /// Validates email uniqueness, hashes password, creates user, and generates JWT token.
+        /// </summary>
+        /// <returns>A JWT token for the newly registered user.</returns>
+        /// <exception cref="ConflictException"/>
         public async Task<string> RegisterAsync(string username,
             string email,
             string password,

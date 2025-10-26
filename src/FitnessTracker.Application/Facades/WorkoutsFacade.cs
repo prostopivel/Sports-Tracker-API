@@ -5,6 +5,10 @@ using FitnessTracker.Core.Interfaces.Services;
 
 namespace FitnessTracker.Application.Facades
 {
+    /// <summary>
+    /// Facade service that orchestrates workout operations by coordinating multiple services.
+    /// Provides a unified interface for complex workout workflows including file management and data processing.
+    /// </summary>
     public class WorkoutsFacade
     {
         private readonly IFileStorageService _fileStorageService;
@@ -12,6 +16,9 @@ namespace FitnessTracker.Application.Facades
         private readonly IAdvancedOperationsService _advancedOperationsService;
         private readonly IMapper _mapper;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WorkoutsFacade"/> class.
+        /// </summary>
         public WorkoutsFacade(IFileStorageService fileStorageService,
             IWorkoutService workoutService,
             IAdvancedOperationsService advancedOperationsService,
@@ -23,6 +30,11 @@ namespace FitnessTracker.Application.Facades
             _mapper = mapper;
         }
 
+        /// <summary>
+        /// Retrieves a paginated and filtered list of workouts for a user with advanced query options.
+        /// Applies filtering, sorting, and pagination before mapping results to DTOs.
+        /// </summary>
+        /// <returns>A collection of workout DTOs matching the specified criteria.</returns>
         public async Task<IEnumerable<GetWorkoutDto>> GetUserWorkoutsAsync(string userId,
             AdvancedGetWorkoutDto? getWorkoutDto,
             CancellationToken cancellationToken = default)
@@ -40,6 +52,10 @@ namespace FitnessTracker.Application.Facades
             return _mapper.Map<IEnumerable<GetWorkoutDto>>(result);
         }
 
+        /// <summary>
+        /// Retrieves a specific workout for a user with access control and maps it to a DTO.
+        /// </summary>
+        /// <returns>The workout DTO if found and accessible.</returns>
         public async Task<GetWorkoutDto> GetForUserAsync(string workoutId,
             string userId,
             CancellationToken cancellationToken = default)
@@ -49,6 +65,11 @@ namespace FitnessTracker.Application.Facades
             return _mapper.Map<GetWorkoutDto>(result);
         }
 
+        /// <summary>
+        /// Creates a new workout for a user with progress photo management.
+        /// Saves uploaded photos, creates workout entity, and returns the result as DTO.
+        /// </summary>
+        /// <returns>The created workout DTO with generated photo URLs.</returns>
         public async Task<GetWorkoutDto> AddForUserAsync(AddWorkoutDto addWorkoutDto,
             string userId,
             CancellationToken cancellationToken = default)
@@ -65,6 +86,11 @@ namespace FitnessTracker.Application.Facades
             return _mapper.Map<GetWorkoutDto>(result);
         }
 
+        /// <summary>
+        /// Updates an existing workout for a user.
+        /// Maps the update DTO to entity and persists changes through the workout service.
+        /// </summary>
+        /// <returns>The updated workout DTO.</returns>
         public async Task<GetWorkoutDto> UpdateForUserAsync(UpdateWorkoutDto updateWorkoutDto,
             string userId,
             CancellationToken cancellationToken = default)
@@ -76,13 +102,17 @@ namespace FitnessTracker.Application.Facades
             return _mapper.Map<GetWorkoutDto>(result);
         }
 
+        /// <summary>
+        /// Deletes a workout for a user and cleans up associated photo files.
+        /// Retrieves the workout first to get photo URLs for cleanup, then deletes both data and files.
+        /// </summary>
         public async Task DeleteForUserAsync(string workoutId,
             string userId,
             CancellationToken cancellationToken = default)
         {
             var workout = await _workoutService.GetForUserAsync(workoutId, userId, cancellationToken);
 
-            _fileStorageService.DeleteWorkoutPhotos(workoutId, workout.ProgressPhotos);
+            _fileStorageService.DeleteWorkoutPhotos(userId, workout.ProgressPhotos);
 
             await _workoutService.DeleteForUserAsync(workoutId, userId, cancellationToken);
         }

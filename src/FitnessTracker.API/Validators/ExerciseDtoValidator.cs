@@ -3,11 +3,19 @@ using FluentValidation;
 
 namespace FitnessTracker.API.Validators
 {
+    /// <summary>
+    /// Validator for <see cref="ExerciseDto"/> objects using FluentValidation.
+    /// Defines validation rules for exercise data including name constraints and set collection validation.
+    /// </summary>
     public class ExerciseDtoValidator : AbstractValidator<ExerciseDto>
     {
         private const int MIN_NAME_LENGTH = 3;
         private const int MAX_NAME_LENGTH = 50;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ExerciseDtoValidator"/> class.
+        /// Configures validation rules for exercise data including name validation and nested set validation.
+        /// </summary>
         public ExerciseDtoValidator()
         {
             RuleFor(x => x.Name)

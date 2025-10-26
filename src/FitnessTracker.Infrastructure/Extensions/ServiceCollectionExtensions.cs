@@ -13,10 +13,20 @@ using System.Text;
 
 namespace FitnessTracker.Infrastructure.Extensions
 {
+    /// <summary>
+    /// Extension methods for <see cref="IServiceCollection"/> to configure infrastructure services.
+    /// Provides methods to register database, authentication, and other infrastructure-related services.
+    /// </summary>
     public static class ServiceCollectionExtensions
     {
         private const string DEFAULT_SECRET = "super-puper-secret-1234-by-pavel";
 
+        /// <summary>
+        /// Registers database-related services including Entity Framework context and repositories.
+        /// Configures PostgreSQL with retry policies and command timeouts from <see cref="DatabaseSettings"/>.
+        /// </summary>
+        /// <returns>The service collection for chaining.</returns>
+        /// <exception cref="InvalidOperationException"/>
         public static IServiceCollection AddDatabaseServices(this IServiceCollection services,
             IConfiguration configuration)
         {
@@ -46,6 +56,12 @@ namespace FitnessTracker.Infrastructure.Extensions
             return services;
         }
 
+        /// <summary>
+        /// Registers JWT authentication services and related dependencies.
+        /// Configures JWT bearer authentication with validation parameters from <see cref="JwtSettings"/>.
+        /// </summary>
+        /// <returns>The service collection for chaining.</returns>
+        /// <exception cref="InvalidOperationException"/>
         public static IServiceCollection AddJwtServices(this IServiceCollection services,
             IConfiguration configuration)
         {
