@@ -146,7 +146,7 @@ namespace FitnessTracker.Infrastructure.Repositories
         {
             try
             {
-                var entity = await _context.Workouts.FindAsync(id, cancellationToken)
+                var entity = await _context.Workouts.FindAsync([id], cancellationToken)
                     ?? throw new NotFoundException("Workout", id);
 
                 _context.Workouts.Remove(entity);
@@ -173,7 +173,7 @@ namespace FitnessTracker.Infrastructure.Repositories
         {
             return await _context.Workouts
                 .AsNoTracking()
-                .AnyAsync(w => w.Id == id);
+                .AnyAsync(w => w.Id == id, cancellationToken);
         }
     }
 }

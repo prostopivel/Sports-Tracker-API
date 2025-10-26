@@ -27,7 +27,7 @@ namespace FitnessTracker.API.Controllers
         public async Task<IActionResult> Register([FromBody] RegisterRequestDto request,
             CancellationToken cancellationToken)
         {
-            await _registerValidator.ValidateRequestAsync(request);
+            await _registerValidator.ValidateRequestAsync(request, cancellationToken);
 
             var result = await _authService.RegisterAsync(
                 request.Username,
@@ -42,7 +42,7 @@ namespace FitnessTracker.API.Controllers
         public async Task<IActionResult> Login([FromBody] LoginRequestDto request,
             CancellationToken cancellationToken)
         {
-            await _loginValidator.ValidateRequestAsync(request);
+            await _loginValidator.ValidateRequestAsync(request, cancellationToken);
 
             var result = await _authService.LoginAsync(
                 request.Email,
