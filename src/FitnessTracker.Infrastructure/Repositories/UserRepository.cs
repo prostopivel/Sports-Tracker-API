@@ -10,10 +10,10 @@ namespace FitnessTracker.Infrastructure.Repositories
     public class UserRepository : IUserRepository
     {
         private readonly ApplicationDbContext _context;
-        private readonly ILogger<WorkoutRepository> _logger;
+        private readonly ILogger<UserRepository> _logger;
 
         public UserRepository(ApplicationDbContext context,
-            ILogger<WorkoutRepository> logger)
+            ILogger<UserRepository> logger)
         {
             _context = context;
             _logger = logger;

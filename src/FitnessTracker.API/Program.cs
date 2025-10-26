@@ -93,7 +93,7 @@ namespace FitnessTracker.API
 
             app.MapGet("/", () => Results.Redirect("/swagger"));
 
-            app.MapGet("/swagger/v1/swagger.json", async (HttpContext context) =>
+            app.MapGet("/swagger/v1/swagger.json", async context =>
             {
                 var swaggerProvider = context.RequestServices.GetRequiredService<ISwaggerProvider>();
                 var swagger = swaggerProvider.GetSwagger("v1");
