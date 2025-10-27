@@ -23,7 +23,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решен
 		docker-compose.yml = docker-compose.yml
 		Dockerfile = Dockerfile
 		README.md = README.md
+		run.sh = run.sh
 		setup-and-run.sh = setup-and-run.sh
+		stop.sh = stop.sh
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitnessTracker.Shared", "src\FitnessTracker.Shared\FitnessTracker.Shared.csproj", "{EE3E2CC5-FAFC-41D0-ABD9-82BA72366CCB}"
