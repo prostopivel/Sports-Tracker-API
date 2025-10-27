@@ -5,7 +5,7 @@
 1. Скопировать ветку <code>main</code> на локальный компьютер.
 2. Запустить клиент Docker.
 3. Запустить файл <code>setup-and-run.sh</code> в корне проекта, дождаться завершения и запуска контейнера.
-4. Запустить файл <code>setup-migrations.sh</code> в директории <code><\src\FitnessTracker.Infrastructurecode>.
+4. Запустить файл <code>setup-migrations.sh</code> в директории <code><\src\FitnessTracker.Infrastructure</code>.
 5. Для запуска контейнера запутить <code>run.sh</code>, для остановки - <code>stop.sh</code> в корне проекта.
 6. PgAdmin и API приложения можно запустить по ссылкам в клиенте Docker.
 
