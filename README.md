@@ -4,10 +4,10 @@
 
 1. Скопировать ветку <code>main</code> на локальный компьютер.
 2. Запустить клиент Docker.
-3. Запустить файл setup-and-run.sh в корне проекта, дождаться завершения и запуска контейнера.
-4. Открыть корень проекта с помощью консоли и создать миграции командой <code>dotnet ef migrations add "Initial Create"</code>.
-5. Применить миграции командой <code>dotnet ef database update</code>.
-6. PgAdmin и API можно запустить по ссылкам в клиенте Docker.
+3. Запустить файл <code>setup-and-run.sh</code> в корне проекта, дождаться завершения и запуска контейнера.
+4. Запустить файл <code>setup-migrations.sh</code> в директории <code><\src\FitnessTracker.Infrastructurecode>.
+5. Для запуска контейнера запутить <code>run.sh</code>, для остановки - <code>stop.sh</code> в корне проекта.
+6. PgAdmin и API приложения можно запустить по ссылкам в клиенте Docker.
 
 ## Описание
 
